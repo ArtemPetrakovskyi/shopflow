@@ -17,8 +17,9 @@ from shopflow.dto.order_dto import OrderDTO
 class BaseReportExporter:
     """Рівень 1: універсальний табличний звіт (текстовий формат)."""
 
-    def __init__(self, title: str) -> None:
+    def __init__(self, title: str, locale: str = "en") -> None:
         self.title = title
+        self.locale = locale
         self.rows: List[List[object]] = []
 
     def header(self) -> List[str]:
@@ -40,14 +41,17 @@ class BaseReportExporter:
     def format_value(self, value: object) -> str:
         return str(value)
 
-    def format_row(self, row: Sequence[object]) -> str:
-        return " | ".join(self.format_value(v) for v in row)
+    def format_row(self, row: Sequence[object], *, locale: str = "en") -> str:
+        cells = [self.format_value(v) for v in row]
+        if locale == "uk":                       # десяткова кома для українських звітів
+            cells = [c.replace(".", ",") if c.replace(".", "", 1).isdigit() else c for c in cells]
+        return " | ".join(cells)
 
     def render_header(self) -> str:
         return " | ".join(self.header())
 
     def render_body(self) -> str:
-        return "\n".join(self.format_row(r) for r in self.rows)
+        return "\n".join(self.format_row(r, locale=self.locale) for r in self.rows)
 
     def render_footer(self) -> str:
         return f"rows: {self.row_count()}"
