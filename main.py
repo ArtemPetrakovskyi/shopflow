@@ -68,7 +68,10 @@ def main() -> None:
     if server_is_up(base):
         print(f"[main] Metric server already running at {base}")
     else:
-        own_server = start_in_background("127.0.0.1", args.port, ROOT / ".metric-server", token)
+        try:
+            own_server = start_in_background("127.0.0.1", args.port, ROOT / ".metric-server", token)
+        except OSError as exc:
+            raise SystemExit(f"[main] Port {args.port} is busy ({exc}). Run: python main.py --port 9100")
         for _ in range(50):
             if server_is_up(base):
                 break

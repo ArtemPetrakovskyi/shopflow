@@ -1,0 +1,61 @@
+{
+  "component": {
+    "key": "shopflow-lab8",
+    "name": "ShopFlow Order Service (Lab 8)",
+    "qualifier": "TRK",
+    "measures": [
+      {
+        "metric": "mhf",
+        "value": "6.1"
+      },
+      {
+        "metric": "ahf",
+        "value": "33.3"
+      },
+      {
+        "metric": "mif",
+        "value": "17.2"
+      },
+      {
+        "metric": "aif",
+        "value": "7.0"
+      },
+      {
+        "metric": "pof",
+        "value": "39.3"
+      },
+      {
+        "metric": "cof",
+        "value": "5.0"
+      },
+      {
+        "metric": "classes",
+        "value": "25"
+      },
+      {
+        "metric": "ncloc",
+        "value": "567"
+      },
+      {
+        "metric": "coupling_between_objects",
+        "value": "20",
+        "bestValue": false
+      },
+      {
+        "metric": "cohesion_in_methods",
+        "value": "0.921",
+        "bestValue": false
+      },
+      {
+        "metric": "dit",
+        "value": "3",
+        "bestValue": false
+      },
+      {
+        "metric": "nmo",
+        "value": "11",
+        "bestValue": false
+      }
+    ]
+  }
+}

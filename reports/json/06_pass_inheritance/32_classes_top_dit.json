@@ -1,0 +1,228 @@
+{
+  "paging": {
+    "pageIndex": 1,
+    "pageSize": 5,
+    "total": 48
+  },
+  "baseComponent": {
+    "key": "shopflow-lab8",
+    "name": "ShopFlow Order Service (Lab 8)",
+    "qualifier": "TRK",
+    "measures": [
+      {
+        "metric": "dit",
+        "value": "2",
+        "bestValue": false
+      },
+      {
+        "metric": "noc",
+        "value": "0"
+      },
+      {
+        "metric": "pim",
+        "value": "6"
+      },
+      {
+        "metric": "nmo",
+        "value": "0",
+        "bestValue": true
+      },
+      {
+        "metric": "wmc",
+        "value": "17"
+      },
+      {
+        "metric": "coupling_between_objects",
+        "value": "15",
+        "bestValue": false
+      }
+    ]
+  },
+  "components": [
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/errors.py::UnknownCustomerError",
+      "name": "UnknownCustomerError",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/errors.py",
+      "language": "py",
+      "isNewCode": false,
+      "measures": [
+        {
+          "metric": "dit",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "noc",
+          "value": "0"
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/errors.py::PaymentDeclinedError",
+      "name": "PaymentDeclinedError",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/errors.py",
+      "language": "py",
+      "isNewCode": false,
+      "measures": [
+        {
+          "metric": "dit",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "noc",
+          "value": "0"
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/errors.py::OutOfStockError",
+      "name": "OutOfStockError",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/errors.py",
+      "language": "py",
+      "isNewCode": false,
+      "measures": [
+        {
+          "metric": "dit",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "noc",
+          "value": "0"
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/errors.py::OrderNotFoundError",
+      "name": "OrderNotFoundError",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/errors.py",
+      "language": "py",
+      "isNewCode": false,
+      "measures": [
+        {
+          "metric": "dit",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "noc",
+          "value": "0"
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::TaxPolicy",
+      "name": "TaxPolicy",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "isNewCode": false,
+      "measures": [
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "noc",
+          "value": "0"
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "wmc",
+          "value": "1"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        }
+      ]
+    }
+  ]
+}

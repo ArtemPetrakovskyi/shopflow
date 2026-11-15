@@ -1,0 +1,47 @@
+{
+  "component": {
+    "key": "shopflow-lab8:src/shopflow/dto/order_dto.py",
+    "name": "order_dto.py",
+    "qualifier": "FIL",
+    "path": "src/shopflow/dto/order_dto.py",
+    "language": "py",
+    "measures": [
+      {
+        "metric": "class_complexity",
+        "value": "0.0"
+      },
+      {
+        "metric": "complexity",
+        "value": "0"
+      },
+      {
+        "metric": "wmc",
+        "value": "0"
+      },
+      {
+        "metric": "coupling_between_objects",
+        "value": "5",
+        "bestValue": false
+      },
+      {
+        "metric": "cohesion_in_methods",
+        "value": "0.0",
+        "bestValue": true
+      },
+      {
+        "metric": "lcom4",
+        "value": "0",
+        "bestValue": false
+      },
+      {
+        "metric": "rfc",
+        "value": "0"
+      },
+      {
+        "metric": "dit",
+        "value": "1",
+        "bestValue": true
+      }
+    ]
+  }
+}

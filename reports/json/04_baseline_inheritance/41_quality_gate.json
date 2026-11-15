@@ -1,0 +1,50 @@
+{
+  "projectStatus": {
+    "status": "ERROR",
+    "conditions": [
+      {
+        "status": "ERROR",
+        "metricKey": "coupling_between_objects",
+        "comparator": "GT",
+        "errorThreshold": "8",
+        "actualValue": "15"
+      },
+      {
+        "status": "ERROR",
+        "metricKey": "cohesion_in_methods",
+        "comparator": "GT",
+        "errorThreshold": "0.2",
+        "actualValue": "0.833"
+      },
+      {
+        "status": "ERROR",
+        "metricKey": "dit",
+        "comparator": "GT",
+        "errorThreshold": "2",
+        "actualValue": "3"
+      },
+      {
+        "status": "ERROR",
+        "metricKey": "nmo",
+        "comparator": "GT",
+        "errorThreshold": "0",
+        "actualValue": "11"
+      },
+      {
+        "status": "OK",
+        "metricKey": "test_errors",
+        "comparator": "GT",
+        "errorThreshold": "0",
+        "actualValue": "0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "test_failures",
+        "comparator": "GT",
+        "errorThreshold": "0",
+        "actualValue": "0"
+      }
+    ],
+    "ignoredConditions": false
+  }
+}

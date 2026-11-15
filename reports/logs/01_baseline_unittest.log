@@ -1,0 +1,33 @@
+test_blocked_customer_is_declined (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_blocked_customer_is_declined) ... ok
+test_free_shipping_threshold_in_foreign_currency (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_free_shipping_threshold_in_foreign_currency) ... ok
+test_invoice_lists_lines_and_total (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_invoice_lists_lines_and_total) ... ok
+test_out_of_stock_is_rejected (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_out_of_stock_is_rejected) ... ok
+test_place_order_reserves_stock_and_notifies (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_place_order_reserves_stock_and_notifies) ... ok
+test_quote_eur_with_percent_promo (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_quote_eur_with_percent_promo) ... src/shopflow/utils/money.py:11: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbd1ddf97b0>
+  return Decimal(str(value)).quantize(CENT, rounding=ROUND_HALF_UP)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+src/shopflow/utils/money.py:11: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbd1ddfa4d0>
+  return Decimal(str(value)).quantize(CENT, rounding=ROUND_HALF_UP)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+src/shopflow/utils/money.py:11: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbd1ddfa5c0>
+  return Decimal(str(value)).quantize(CENT, rounding=ROUND_HALF_UP)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+src/shopflow/utils/money.py:11: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbd1ddfa6b0>
+  return Decimal(str(value)).quantize(CENT, rounding=ROUND_HALF_UP)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+src/shopflow/utils/money.py:11: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fbd1ddfa7a0>
+  return Decimal(str(value)).quantize(CENT, rounding=ROUND_HALF_UP)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_quote_usd_with_fixed_promo_is_converted (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_quote_usd_with_fixed_promo_is_converted) ... ok
+test_refund_releases_stock_and_sends_credit_note (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_refund_releases_stock_and_sends_credit_note) ... ok
+test_shipping_estimate_in_uah (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_shipping_estimate_in_uah) ... ok
+test_csv_escaping (tests.test_sales_report.SalesExporterUnitTest.test_csv_escaping) ... ok
+test_render_contains_footer_per_currency (tests.test_sales_report.SalesExporterUnitTest.test_render_contains_footer_per_currency) ... ok
+test_revenue_and_average (tests.test_sales_report.SalesExporterUnitTest.test_revenue_and_average) ... ok
+test_sales_report_csv_is_stable (tests.test_sales_report.SalesReportBehaviourTest.test_sales_report_csv_is_stable) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.013s
+
+OK

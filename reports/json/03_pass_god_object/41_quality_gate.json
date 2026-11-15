@@ -1,0 +1,55 @@
+{
+  "projectStatus": {
+    "status": "OK",
+    "conditions": [
+      {
+        "status": "OK",
+        "metricKey": "new_coupling_between_objects",
+        "comparator": "GT",
+        "errorThreshold": "8",
+        "actualValue": "7"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_cohesion_in_methods",
+        "comparator": "GT",
+        "errorThreshold": "0.2",
+        "actualValue": "0.167"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_dit",
+        "comparator": "GT",
+        "errorThreshold": "2",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_nmo",
+        "comparator": "GT",
+        "errorThreshold": "0",
+        "actualValue": "0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "test_errors",
+        "comparator": "GT",
+        "errorThreshold": "0",
+        "actualValue": "0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "test_failures",
+        "comparator": "GT",
+        "errorThreshold": "0",
+        "actualValue": "0"
+      }
+    ],
+    "ignoredConditions": false,
+    "period": {
+      "mode": "SPECIFIC_ANALYSIS",
+      "date": "2026-11-15T14:17:31+0200",
+      "parameter": "A44330251178F46618BD"
+    }
+  }
+}

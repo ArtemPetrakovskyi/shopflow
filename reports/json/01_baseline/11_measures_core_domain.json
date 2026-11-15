@@ -1,0 +1,47 @@
+{
+  "component": {
+    "key": "shopflow-lab8:src/shopflow/domain/order_processor.py",
+    "name": "order_processor.py",
+    "qualifier": "FIL",
+    "path": "src/shopflow/domain/order_processor.py",
+    "language": "py",
+    "measures": [
+      {
+        "metric": "class_complexity",
+        "value": "39.0"
+      },
+      {
+        "metric": "complexity",
+        "value": "39"
+      },
+      {
+        "metric": "wmc",
+        "value": "39"
+      },
+      {
+        "metric": "coupling_between_objects",
+        "value": "20",
+        "bestValue": false
+      },
+      {
+        "metric": "cohesion_in_methods",
+        "value": "0.921",
+        "bestValue": false
+      },
+      {
+        "metric": "lcom4",
+        "value": "1",
+        "bestValue": true
+      },
+      {
+        "metric": "rfc",
+        "value": "72"
+      },
+      {
+        "metric": "dit",
+        "value": "1",
+        "bestValue": true
+      }
+    ]
+  }
+}

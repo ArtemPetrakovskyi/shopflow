@@ -1,0 +1,47 @@
+{
+  "component": {
+    "key": "shopflow-lab8:src/shopflow/domain/checkout_service.py",
+    "name": "checkout_service.py",
+    "qualifier": "FIL",
+    "path": "src/shopflow/domain/checkout_service.py",
+    "language": "py",
+    "measures": [
+      {
+        "metric": "class_complexity",
+        "value": "4.0"
+      },
+      {
+        "metric": "complexity",
+        "value": "4"
+      },
+      {
+        "metric": "wmc",
+        "value": "4"
+      },
+      {
+        "metric": "coupling_between_objects",
+        "value": "7",
+        "bestValue": false
+      },
+      {
+        "metric": "cohesion_in_methods",
+        "value": "0.167",
+        "bestValue": false
+      },
+      {
+        "metric": "lcom4",
+        "value": "1",
+        "bestValue": true
+      },
+      {
+        "metric": "rfc",
+        "value": "15"
+      },
+      {
+        "metric": "dit",
+        "value": "1",
+        "bestValue": true
+      }
+    ]
+  }
+}

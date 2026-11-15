@@ -1,0 +1,47 @@
+{
+  "component": {
+    "key": "shopflow-lab8:src/shopflow/infrastructure/persistence.py",
+    "name": "persistence.py",
+    "qualifier": "FIL",
+    "path": "src/shopflow/infrastructure/persistence.py",
+    "language": "py",
+    "measures": [
+      {
+        "metric": "class_complexity",
+        "value": "7.3"
+      },
+      {
+        "metric": "complexity",
+        "value": "23"
+      },
+      {
+        "metric": "wmc",
+        "value": "11"
+      },
+      {
+        "metric": "coupling_between_objects",
+        "value": "3",
+        "bestValue": false
+      },
+      {
+        "metric": "cohesion_in_methods",
+        "value": "0.25",
+        "bestValue": false
+      },
+      {
+        "metric": "lcom4",
+        "value": "1",
+        "bestValue": true
+      },
+      {
+        "metric": "rfc",
+        "value": "20"
+      },
+      {
+        "metric": "dit",
+        "value": "1",
+        "bestValue": true
+      }
+    ]
+  }
+}

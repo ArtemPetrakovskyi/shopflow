@@ -1,0 +1,72 @@
+test_blocked_customer_is_declined (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_blocked_customer_is_declined) ... ok
+test_free_shipping_threshold_in_foreign_currency (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_free_shipping_threshold_in_foreign_currency) ... ok
+test_invoice_lists_lines_and_total (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_invoice_lists_lines_and_total) ... ok
+test_out_of_stock_is_rejected (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_out_of_stock_is_rejected) ... ok
+test_place_order_reserves_stock_and_notifies (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_place_order_reserves_stock_and_notifies) ... ok
+test_quote_eur_with_percent_promo (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_quote_eur_with_percent_promo) ... ok
+test_quote_usd_with_fixed_promo_is_converted (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_quote_usd_with_fixed_promo_is_converted) ... ok
+test_refund_releases_stock_and_sends_credit_note (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_refund_releases_stock_and_sends_credit_note) ... ok
+test_shipping_estimate_in_uah (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_shipping_estimate_in_uah) ... ok
+test_csv_escaping (tests.test_sales_report.SalesExporterUnitTest.test_csv_escaping) ... ERROR
+test_render_contains_footer_per_currency (tests.test_sales_report.SalesExporterUnitTest.test_render_contains_footer_per_currency) ... ERROR
+test_revenue_and_average (tests.test_sales_report.SalesExporterUnitTest.test_revenue_and_average) ... ok
+test_sales_report_csv_is_stable (tests.test_sales_report.SalesReportBehaviourTest.test_sales_report_csv_is_stable) ... ERROR
+
+======================================================================
+ERROR: test_csv_escaping (tests.test_sales_report.SalesExporterUnitTest.test_csv_escaping)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sales_report.py", line 52, in test_csv_escaping
+    self.assertEqual(exporter.render_body(), '"a,b","say ""hi"""')
+                     ~~~~~~~~~~~~~~~~~~~~^^
+  File "src/shopflow/reporting/exporters.py", line 54, in render_body
+    return "\n".join(self.format_row(r, locale=self.locale) for r in self.rows)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/reporting/exporters.py", line 54, in <genexpr>
+    return "\n".join(self.format_row(r, locale=self.locale) for r in self.rows)
+                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CsvReportExporter.format_row() got an unexpected keyword argument 'locale'
+
+======================================================================
+ERROR: test_render_contains_footer_per_currency (tests.test_sales_report.SalesExporterUnitTest.test_render_contains_footer_per_currency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sales_report.py", line 47, in test_render_contains_footer_per_currency
+    self.assertTrue(exporter.render().endswith("TOTAL;USD;1 orders;-;7.50"))
+                    ~~~~~~~~~~~~~~~^^
+  File "src/shopflow/reporting/exporters.py", line 100, in render
+    parts = [self.render_header(), self.render_body(), self.render_footer()]
+                                   ~~~~~~~~~~~~~~~~^^
+  File "src/shopflow/reporting/exporters.py", line 54, in render_body
+    return "\n".join(self.format_row(r, locale=self.locale) for r in self.rows)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/reporting/exporters.py", line 54, in <genexpr>
+    return "\n".join(self.format_row(r, locale=self.locale) for r in self.rows)
+                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: SalesCsvReportExporter.format_row() got an unexpected keyword argument 'locale'
+
+======================================================================
+ERROR: test_sales_report_csv_is_stable (tests.test_sales_report.SalesReportBehaviourTest.test_sales_report_csv_is_stable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sales_report.py", line 28, in test_sales_report_csv_is_stable
+    self.assertEqual(bootstrap.sales_report(app), EXPECTED_REPORT)
+                     ~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "src/shopflow/bootstrap.py", line 103, in sales_report
+    return exporter.render()
+           ~~~~~~~~~~~~~~~^^
+  File "src/shopflow/reporting/exporters.py", line 100, in render
+    parts = [self.render_header(), self.render_body(), self.render_footer()]
+                                   ~~~~~~~~~~~~~~~~^^
+  File "src/shopflow/reporting/exporters.py", line 54, in render_body
+    return "\n".join(self.format_row(r, locale=self.locale) for r in self.rows)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/reporting/exporters.py", line 54, in <genexpr>
+    return "\n".join(self.format_row(r, locale=self.locale) for r in self.rows)
+                     ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: SalesCsvReportExporter.format_row() got an unexpected keyword argument 'locale'
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.007s
+
+FAILED (errors=3)

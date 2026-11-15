@@ -73,6 +73,14 @@ def resolve_component(analysis: dict, key: str) -> Tuple[str, dict, dict]:
     if rest in measures["files"]:
         comp = {"key": key, "name": rest.rsplit("/", 1)[-1], "qualifier": "FIL", "path": rest, "language": "py"}
         return "FIL", comp, measures["files"][rest]
+    inside = [m for p, m in measures["files"].items() if p.startswith(rest.rstrip("/") + "/")]
+    if inside:                                   # каталог (qualifier DIR): агрегація по файлах
+        values: Dict[str, float] = {}
+        for k in ("ncloc", "classes", "functions", "complexity") + tuple(CLASS_KEYS):
+            vals = [m[k] for m in inside if k in m]
+            values[k] = sum(vals) if METRICS[k][5] in ("sum",) else max(vals)
+        comp = {"key": key, "name": rest.rstrip("/"), "qualifier": "DIR", "path": rest.rstrip("/")}
+        return "DIR", comp, values
     raise ApiError(404, f"Component key '{key}' not found")
 
 
@@ -266,6 +274,8 @@ class Handler(BaseHTTPRequestHandler):
         project = analysis["projectKey"]
         rows = []
         prefix = base.get("path", "")
+        if base["qualifier"] == "DIR":
+            prefix += "/"
         new_classes = set(analysis["newCode"]["classes"])
         if "FIL" in quals:
             for path, values in analysis["measures"]["files"].items():

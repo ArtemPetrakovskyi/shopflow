@@ -1,0 +1,201 @@
+test_blocked_customer_is_declined (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_blocked_customer_is_declined) ... ERROR
+test_free_shipping_threshold_in_foreign_currency (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_free_shipping_threshold_in_foreign_currency) ... ERROR
+test_invoice_lists_lines_and_total (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_invoice_lists_lines_and_total) ... ERROR
+test_out_of_stock_is_rejected (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_out_of_stock_is_rejected) ... ERROR
+test_place_order_reserves_stock_and_notifies (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_place_order_reserves_stock_and_notifies) ... ERROR
+test_quote_eur_with_percent_promo (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_quote_eur_with_percent_promo) ... ERROR
+test_quote_usd_with_fixed_promo_is_converted (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_quote_usd_with_fixed_promo_is_converted) ... ERROR
+test_refund_releases_stock_and_sends_credit_note (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_refund_releases_stock_and_sends_credit_note) ... ERROR
+test_shipping_estimate_in_uah (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_shipping_estimate_in_uah) ... ERROR
+test_csv_escaping (tests.test_sales_report.SalesExporterUnitTest.test_csv_escaping) ... ok
+test_render_contains_footer_per_currency (tests.test_sales_report.SalesExporterUnitTest.test_render_contains_footer_per_currency) ... ok
+test_revenue_and_average (tests.test_sales_report.SalesExporterUnitTest.test_revenue_and_average) ... ok
+test_sales_report_csv_is_stable (tests.test_sales_report.SalesReportBehaviourTest.test_sales_report_csv_is_stable) ... ERROR
+
+======================================================================
+ERROR: test_blocked_customer_is_declined (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_blocked_customer_is_declined)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_checkout_behaviour.py", line 52, in test_blocked_customer_is_declined
+    bootstrap.place_order(self.app, "C-666", [("CB-10", 1)], "US", "USD")
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/bootstrap.py", line 48, in place_order
+    return app.place_order(customer_id, items, ship_to, currency, promo_code)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 57, in place_order
+    order = self.quote(customer_id, items, ship_to, currency, promo_code)
+  File "src/shopflow/domain/order_processor.py", line 73, in quote
+    self._price(order)
+    ~~~~~~~~~~~^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 77, in _price
+    order.lines = [replace(ln, unit_price=self.fx.convert(ln.unit_price, order.currency))
+                                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CurrencyConverter.convert() missing 1 required positional argument: 'target'
+
+======================================================================
+ERROR: test_free_shipping_threshold_in_foreign_currency (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_free_shipping_threshold_in_foreign_currency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_checkout_behaviour.py", line 27, in test_free_shipping_threshold_in_foreign_currency
+    q = bootstrap.quote(self.app, "C-002", [("MN-27", 1), ("CB-10", 3)], "PL", "PLN")
+  File "src/shopflow/bootstrap.py", line 43, in quote
+    return app.quote(customer_id, items, ship_to, currency, promo_code)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 73, in quote
+    self._price(order)
+    ~~~~~~~~~~~^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 77, in _price
+    order.lines = [replace(ln, unit_price=self.fx.convert(ln.unit_price, order.currency))
+                                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CurrencyConverter.convert() missing 1 required positional argument: 'target'
+
+======================================================================
+ERROR: test_invoice_lists_lines_and_total (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_invoice_lists_lines_and_total)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_checkout_behaviour.py", line 59, in test_invoice_lists_lines_and_total
+    order = bootstrap.place_order(self.app, "C-003", [("HB-07", 1)], "DE", "USD", "MINUS15")
+  File "src/shopflow/bootstrap.py", line 48, in place_order
+    return app.place_order(customer_id, items, ship_to, currency, promo_code)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 57, in place_order
+    order = self.quote(customer_id, items, ship_to, currency, promo_code)
+  File "src/shopflow/domain/order_processor.py", line 73, in quote
+    self._price(order)
+    ~~~~~~~~~~~^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 77, in _price
+    order.lines = [replace(ln, unit_price=self.fx.convert(ln.unit_price, order.currency))
+                                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CurrencyConverter.convert() missing 1 required positional argument: 'target'
+
+======================================================================
+ERROR: test_out_of_stock_is_rejected (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_out_of_stock_is_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_checkout_behaviour.py", line 48, in test_out_of_stock_is_rejected
+    bootstrap.place_order(self.app, "C-001", [("MN-27", 9)], "UA")
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/bootstrap.py", line 48, in place_order
+    return app.place_order(customer_id, items, ship_to, currency, promo_code)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 57, in place_order
+    order = self.quote(customer_id, items, ship_to, currency, promo_code)
+  File "src/shopflow/domain/order_processor.py", line 73, in quote
+    self._price(order)
+    ~~~~~~~~~~~^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 77, in _price
+    order.lines = [replace(ln, unit_price=self.fx.convert(ln.unit_price, order.currency))
+                                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CurrencyConverter.convert() missing 1 required positional argument: 'target'
+
+======================================================================
+ERROR: test_place_order_reserves_stock_and_notifies (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_place_order_reserves_stock_and_notifies)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_checkout_behaviour.py", line 32, in test_place_order_reserves_stock_and_notifies
+    order = bootstrap.place_order(self.app, "C-001", [("KB-01", 2)], "UA")
+  File "src/shopflow/bootstrap.py", line 48, in place_order
+    return app.place_order(customer_id, items, ship_to, currency, promo_code)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 57, in place_order
+    order = self.quote(customer_id, items, ship_to, currency, promo_code)
+  File "src/shopflow/domain/order_processor.py", line 73, in quote
+    self._price(order)
+    ~~~~~~~~~~~^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 77, in _price
+    order.lines = [replace(ln, unit_price=self.fx.convert(ln.unit_price, order.currency))
+                                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CurrencyConverter.convert() missing 1 required positional argument: 'target'
+
+======================================================================
+ERROR: test_quote_eur_with_percent_promo (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_quote_eur_with_percent_promo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_checkout_behaviour.py", line 15, in test_quote_eur_with_percent_promo
+    q = bootstrap.quote(self.app, "C-001", [("KB-01", 1), ("MS-02", 2)], "UA", "EUR", "WELCOME10")
+  File "src/shopflow/bootstrap.py", line 43, in quote
+    return app.quote(customer_id, items, ship_to, currency, promo_code)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 73, in quote
+    self._price(order)
+    ~~~~~~~~~~~^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 77, in _price
+    order.lines = [replace(ln, unit_price=self.fx.convert(ln.unit_price, order.currency))
+                                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CurrencyConverter.convert() missing 1 required positional argument: 'target'
+
+======================================================================
+ERROR: test_quote_usd_with_fixed_promo_is_converted (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_quote_usd_with_fixed_promo_is_converted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_checkout_behaviour.py", line 21, in test_quote_usd_with_fixed_promo_is_converted
+    q = bootstrap.quote(self.app, "C-003", [("HB-07", 1)], "DE", "USD", "MINUS15")
+  File "src/shopflow/bootstrap.py", line 43, in quote
+    return app.quote(customer_id, items, ship_to, currency, promo_code)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 73, in quote
+    self._price(order)
+    ~~~~~~~~~~~^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 77, in _price
+    order.lines = [replace(ln, unit_price=self.fx.convert(ln.unit_price, order.currency))
+                                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CurrencyConverter.convert() missing 1 required positional argument: 'target'
+
+======================================================================
+ERROR: test_refund_releases_stock_and_sends_credit_note (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_refund_releases_stock_and_sends_credit_note)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_checkout_behaviour.py", line 40, in test_refund_releases_stock_and_sends_credit_note
+    order = bootstrap.place_order(self.app, "C-002", [("MS-02", 4)], "PL", "PLN")
+  File "src/shopflow/bootstrap.py", line 48, in place_order
+    return app.place_order(customer_id, items, ship_to, currency, promo_code)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 57, in place_order
+    order = self.quote(customer_id, items, ship_to, currency, promo_code)
+  File "src/shopflow/domain/order_processor.py", line 73, in quote
+    self._price(order)
+    ~~~~~~~~~~~^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 77, in _price
+    order.lines = [replace(ln, unit_price=self.fx.convert(ln.unit_price, order.currency))
+                                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CurrencyConverter.convert() missing 1 required positional argument: 'target'
+
+======================================================================
+ERROR: test_shipping_estimate_in_uah (tests.test_checkout_behaviour.CheckoutBehaviourTest.test_shipping_estimate_in_uah)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_checkout_behaviour.py", line 56, in test_shipping_estimate_in_uah
+    self.assertEqual(bootstrap.shipping_estimate(self.app, "DE", 3, "UAH"), Decimal("492.68"))
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/bootstrap.py", line 64, in shipping_estimate
+    return app.estimate_shipping(country, items_count, currency)
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 109, in estimate_shipping
+    return self.fx.convert(self.shipping.rate_for(country, items_count), currency)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CurrencyConverter.convert() missing 1 required positional argument: 'target'
+
+======================================================================
+ERROR: test_sales_report_csv_is_stable (tests.test_sales_report.SalesReportBehaviourTest.test_sales_report_csv_is_stable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sales_report.py", line 24, in test_sales_report_csv_is_stable
+    bootstrap.place_order(app, "C-001", [("KB-01", 1), ("MS-02", 2)], "UA", "EUR", "WELCOME10")
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/bootstrap.py", line 48, in place_order
+    return app.place_order(customer_id, items, ship_to, currency, promo_code)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 57, in place_order
+    order = self.quote(customer_id, items, ship_to, currency, promo_code)
+  File "src/shopflow/domain/order_processor.py", line 73, in quote
+    self._price(order)
+    ~~~~~~~~~~~^^^^^^^
+  File "src/shopflow/domain/order_processor.py", line 77, in _price
+    order.lines = [replace(ln, unit_price=self.fx.convert(ln.unit_price, order.currency))
+                                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: CurrencyConverter.convert() missing 1 required positional argument: 'target'
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.017s
+
+FAILED (errors=10)

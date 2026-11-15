@@ -52,7 +52,12 @@ THRESH = {"coupling_between_objects": (8, 15), "efferent_couplings": (8, 15), "c
           "six": (0.15, 0.5)}
 
 
-def _cell(metrics: dict, key: str) -> str:
+NA_FOR_INTERFACES = {"cohesion_in_methods", "lcom4"}
+
+
+def _cell(metrics: dict, key: str, kind: str = "class") -> str:
+    if kind == "interface" and key in NA_FOR_INTERFACES:
+        return '<td class="n sub">n/a</td>'
     v = metrics[key]
     css = _cls(v, *THRESH[key]) if key in THRESH else ""
     text = f"{v:.2f}" if isinstance(v, float) else str(v)
@@ -149,7 +154,7 @@ def _top_table(analysis: dict, limit: int = 10) -> str:
                    key=lambda c: (-c["metrics"]["coupling_between_objects"], c["name"]))[:limit]
     rows = "".join(
         f'<tr><td>{escape(c["name"])}{"<span class=new></span>" if c["qualname"] in new else ""}</td>'
-        f'<td class="sub">{c["kind"]}</td>' + "".join(_cell(c["metrics"], k) for k in
+        f'<td class="sub">{c["kind"]}</td>' + "".join(_cell(c["metrics"], k, c["kind"]) for k in
         ("wmc", "coupling_between_objects", "afferent_couplings", "efferent_couplings", "cohesion_in_methods",
          "lcom4", "rfc", "dit")) + "</tr>" for c in items)
     return (f'<div class="card" style="flex:1"><h2>Top {limit} classes by CBO</h2><table><tr><th>Class</th><th>Kind</th>'
@@ -211,11 +216,12 @@ Rows sorted by efferent coupling Ce. {len(order)} classes.</div><div style="marg
 def _graph_svg(order: List[dict], epi: Optional[dict]) -> str:
     centre = epi or order[0]
     ring = [c for c in order if c is not centre]
-    w, h, cx, cy, r = 1180, 640, 590, 320, 255
+    ry = 255 + max(0, len(order) - 28) * 9
+    w, h, cx, cy, r = 1180, 2 * ry + 130, 590, ry + 65, 255
     pos = {centre["qualname"]: (cx, cy)}
     for i, c in enumerate(ring):
         a = -math.pi / 2 + 2 * math.pi * i / max(len(ring), 1)
-        pos[c["qualname"]] = (cx + r * 1.55 * math.cos(a), cy + r * math.sin(a))
+        pos[c["qualname"]] = (cx + r * 1.55 * math.cos(a), cy + ry * math.sin(a))
     lines, nodes = [], []
     for c in order:
         for target in c["refCounts"]:
@@ -255,7 +261,7 @@ def page_classes(analysis: dict) -> str:
     rows = "".join(
         f'<tr><td>{escape(c["name"])}{"<span class=new></span>" if c["qualname"] in new else ""}</td>'
         f'<td class="sub mono">{escape(c["path"].replace("src/shopflow/", ""))}</td><td class="sub">{c["kind"]}</td>'
-        + "".join(_cell(c["metrics"], k) for k in keys) + "</tr>"
+        + "".join(_cell(c["metrics"], k, c["kind"]) for k in keys) + "</tr>"
         for c in sorted(analysis["report"]["classes"], key=lambda c: (c["path"], c["line"])))
     head = "".join(f'<th class="n">{t}</th>' for t in titles)
     return (f'<div class="card"><h2>Chidamber-Kemerer &amp; Lorenz-Kidd metrics per class</h2>'
@@ -311,14 +317,48 @@ def page_activity(store, project: str) -> str:
                     f'{escape(a["label"])}</span></td><td class="mono">{(a.get("revision") or "-")[:8]}</td>'
                     f'<td style="white-space:normal">{escape(a.get("commitMessage") or "-")}</td>'
                     f'<td class="{"ok" if ok else "err"}"><span class="dot" style="background:{"#1f9d55" if ok else "#d02f3a"}"></span>'
-                    f'{"Passed" if ok else "Failed"}</td><td class="n">{m["coupling_between_objects"]}</td>'
+                    f'{"Passed" if ok else "Failed"}</td><td class="n">{m["efferent_couplings"]}</td><td class="n">{m["coupling_between_objects"]}</td>'
                     f'<td class="n">{m["cohesion_in_methods"]:.2f}</td><td class="n">{m["dit"]}</td><td class="n">{m["nmo"]}</td>'
                     f'<td class="n">{m.get("new_coupling_between_objects", "-")}</td>'
                     f'<td class="n">{m["tests"] - m["test_errors"] - m["test_failures"]}/{m["tests"]}</td></tr>')
-    return ('<div class="card"><h2>Activity (analyses history)</h2><table><tr><th>Date</th><th>Event</th><th>Revision</th>'
-            '<th>Commit</th><th>Quality Gate</th><th class="n">max CBO</th><th class="n">max LCOM*</th><th class="n">max DIT</th>'
+    chart = _trend_svg(items)
+    return (chart + '<div class="card"><h2>Activity (analyses history)</h2><table><tr><th>Date</th><th>Event</th><th>Revision</th>'
+            '<th>Commit</th><th>Quality Gate</th><th class="n">max Ce</th><th class="n">max CBO</th><th class="n">max LCOM*</th><th class="n">max DIT</th>'
             '<th class="n">&Sigma;NMO</th><th class="n">CBO new code</th><th class="n">Tests</th></tr>'
             + "".join(rows) + "</table></div>")
+
+
+def _trend_svg(items: List[dict]) -> str:
+    if len(items) < 2:
+        return ""
+    w, h, left, top, bottom = 1100, 250, 60, 20, 60
+    n = len(items)
+    xs = [left + 30 + i * (w - left - 110) / (n - 1) for i in range(n)]
+    series = [("max efferent coupling Ce", "efferent_couplings", "#d02f3a"),
+              ("max WMC", "wmc", "#7c5cc4"), ("max DIT x5", "dit", "#b26b00"), ("NMO", "nmo", "#0f8b8d")]
+    vmax = max(max(a["measures"]["project"][k] * (5 if k == "dit" else 1) for a in items) for _n, k, _c in series)
+    vmax = max(vmax, 1)
+
+    def y(v: float) -> float:
+        return top + (h - top - bottom) * (1 - v / vmax)
+
+    parts = [f'<line x1="{left}" y1="{y(t * vmax / 4):.0f}" x2="{w - 20}" y2="{y(t * vmax / 4):.0f}" stroke="#edf0f3"/>'
+             f'<text x="{left - 8}" y="{y(t * vmax / 4) + 4:.0f}" text-anchor="end" font-size="10" fill="#6b7785">'
+             f'{t * vmax / 4:.0f}</text>' for t in range(5)]
+    for name, key, color in series:
+        pts = " ".join(f"{x:.0f},{y(a['measures']['project'][key] * (5 if key == 'dit' else 1)):.0f}" for x, a in zip(xs, items))
+        parts.append(f'<polyline points="{pts}" fill="none" stroke="{color}" stroke-width="2.2"/>')
+        parts += [f'<circle cx="{x:.0f}" cy="{y(a["measures"]["project"][key] * (5 if key == "dit" else 1)):.0f}" r="3.5" fill="{color}"/>'
+                  for x, a in zip(xs, items)]
+    for x, a in zip(xs, items):
+        ok = a["qualityGate"]["status"] == "OK"
+        parts.append(f'<rect x="{x - 34:.0f}" y="{h - bottom + 14}" width="68" height="18" rx="9" fill="{"#1f9d55" if ok else "#d02f3a"}"/>'
+                     f'<text x="{x:.0f}" y="{h - bottom + 27}" text-anchor="middle" font-size="10.5" fill="#fff" font-weight="600">'
+                     f'{escape(a["label"])}</text><text x="{x:.0f}" y="{h - bottom + 46}" text-anchor="middle" font-size="10" '
+                     f'fill="#6b7785">{a["date"][11:16]} {(a.get("revision") or "")[:7]}</text>')
+    legend = "".join(f'<span><i class="sw" style="background:{c}"></i>{escape(nm)}</span>' for nm, _k, c in series)
+    return (f'<div class="card" style="margin-bottom:16px"><h2>Design trend: Baseline &rarr; FAIL &rarr; PASS</h2>'
+            f'<div class="legend sub">{legend}</div><svg width="{w}" height="{h}">{"".join(parts)}</svg></div>')
 
 
 def page_projects(store) -> str:

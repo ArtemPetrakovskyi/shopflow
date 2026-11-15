@@ -1,0 +1,400 @@
+{
+  "info": {
+    "name": "Lab8 - CK & MOOD Web API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:9000"
+    },
+    {
+      "key": "token",
+      "value": "squ_lab8_7d3f9a2c41e85b06f1c4a9e2d7b30c58"
+    }
+  ],
+  "item": [
+    {
+      "name": "CK - Core Domain",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{token}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base}}/api/measures/component?component=shopflow-lab8:src/shopflow/domain/checkout_service.py&metricKeys=class_complexity,wmc,coupling_between_objects,lcom4,cohesion_in_methods,rfc",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "measures",
+            "component"
+          ],
+          "query": [
+            {
+              "key": "component",
+              "value": "shopflow-lab8:src/shopflow/domain/checkout_service.py"
+            },
+            {
+              "key": "metricKeys",
+              "value": "class_complexity,wmc,coupling_between_objects,lcom4,cohesion_in_methods,rfc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "CK - Infrastructure",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{token}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base}}/api/measures/component?component=shopflow-lab8:src/shopflow/infrastructure/persistence.py&metricKeys=class_complexity,wmc,coupling_between_objects,lcom4,cohesion_in_methods,rfc",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "measures",
+            "component"
+          ],
+          "query": [
+            {
+              "key": "component",
+              "value": "shopflow-lab8:src/shopflow/infrastructure/persistence.py"
+            },
+            {
+              "key": "metricKeys",
+              "value": "class_complexity,wmc,coupling_between_objects,lcom4,cohesion_in_methods,rfc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "CK - Utility/DTO",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{token}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base}}/api/measures/component?component=shopflow-lab8:src/shopflow/dto/order_dto.py&metricKeys=class_complexity,wmc,coupling_between_objects,lcom4,cohesion_in_methods,rfc",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "measures",
+            "component"
+          ],
+          "query": [
+            {
+              "key": "component",
+              "value": "shopflow-lab8:src/shopflow/dto/order_dto.py"
+            },
+            {
+              "key": "metricKeys",
+              "value": "class_complexity,wmc,coupling_between_objects,lcom4,cohesion_in_methods,rfc"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "MOOD - project",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{token}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base}}/api/measures/component?component=shopflow-lab8&metricKeys=mhf,ahf,mif,aif,pof,cof",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "measures",
+            "component"
+          ],
+          "query": [
+            {
+              "key": "component",
+              "value": "shopflow-lab8"
+            },
+            {
+              "key": "metricKeys",
+              "value": "mhf,ahf,mif,aif,pof,cof"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Classes by CBO",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{token}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base}}/api/measures/component_tree?component=shopflow-lab8&qualifiers=CLA&metricKeys=wmc,coupling_between_objects,efferent_couplings,cohesion_in_methods,lcom4,dit&s=metric&metricSort=coupling_between_objects&asc=false",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "measures",
+            "component_tree"
+          ],
+          "query": [
+            {
+              "key": "component",
+              "value": "shopflow-lab8"
+            },
+            {
+              "key": "qualifiers",
+              "value": "CLA"
+            },
+            {
+              "key": "metricKeys",
+              "value": "wmc,coupling_between_objects,efferent_couplings,cohesion_in_methods,lcom4,dit"
+            },
+            {
+              "key": "s",
+              "value": "metric"
+            },
+            {
+              "key": "metricSort",
+              "value": "coupling_between_objects"
+            },
+            {
+              "key": "asc",
+              "value": "false"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Lorenz-Kidd - exporter",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{token}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base}}/api/measures/component?component=shopflow-lab8:src/shopflow/reporting/sales_report.py::SalesReportExporter&metricKeys=dit,noc,pim,nmo,nma,nmi,six",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "measures",
+            "component"
+          ],
+          "query": [
+            {
+              "key": "component",
+              "value": "shopflow-lab8:src/shopflow/reporting/sales_report.py::SalesReportExporter"
+            },
+            {
+              "key": "metricKeys",
+              "value": "dit,noc,pim,nmo,nma,nmi,six"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Quality Gate",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{token}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base}}/api/qualitygates/project_status?projectKey=shopflow-lab8",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "qualitygates",
+            "project_status"
+          ],
+          "query": [
+            {
+              "key": "projectKey",
+              "value": "shopflow-lab8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Analyses history",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{token}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base}}/api/project_analyses/search?project=shopflow-lab8",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "project_analyses",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "project",
+              "value": "shopflow-lab8"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Coupling Matrix (ext)",
+      "request": {
+        "method": "GET",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{token}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base}}/api/ooaudit/dsm?project=shopflow-lab8",
+          "host": [
+            "{{base}}"
+          ],
+          "path": [
+            "api",
+            "ooaudit",
+            "dsm"
+          ],
+          "query": [
+            {
+              "key": "project",
+              "value": "shopflow-lab8"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

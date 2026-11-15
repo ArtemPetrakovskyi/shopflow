@@ -1,0 +1,2599 @@
+{
+  "paging": {
+    "pageIndex": 1,
+    "pageSize": 500,
+    "total": 47
+  },
+  "baseComponent": {
+    "key": "shopflow-lab8",
+    "name": "ShopFlow Order Service (Lab 8)",
+    "qualifier": "TRK",
+    "measures": [
+      {
+        "metric": "wmc",
+        "value": "26"
+      },
+      {
+        "metric": "coupling_between_objects",
+        "value": "15",
+        "bestValue": false
+      },
+      {
+        "metric": "afferent_couplings",
+        "value": "14"
+      },
+      {
+        "metric": "efferent_couplings",
+        "value": "7"
+      },
+      {
+        "metric": "cohesion_in_methods",
+        "value": "0.833",
+        "bestValue": false
+      },
+      {
+        "metric": "lcom4",
+        "value": "3",
+        "bestValue": false
+      },
+      {
+        "metric": "rfc",
+        "value": "33"
+      },
+      {
+        "metric": "dit",
+        "value": "3",
+        "bestValue": false
+      },
+      {
+        "metric": "pim",
+        "value": "21"
+      },
+      {
+        "metric": "nmo",
+        "value": "11",
+        "bestValue": false
+      }
+    ]
+  },
+  "components": [
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/checkout_service.py::CheckoutService",
+      "name": "CheckoutService",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/checkout_service.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "4"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "7",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "7"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.167",
+          "bestValue": false
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "15"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::AuditTrail",
+      "name": "AuditTrail",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "1"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "2"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "1"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::CurrencyRates",
+      "name": "CurrencyRates",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "2"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "2"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "2"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::CustomerDirectory",
+      "name": "CustomerDirectory",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "1"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "1"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::DiscountPolicy",
+      "name": "DiscountPolicy",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "1"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "1"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::EmailChannel",
+      "name": "EmailChannel",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "1"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "1"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::FraudScreening",
+      "name": "FraudScreening",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "2"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "2"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::GatewayReply",
+      "name": "GatewayReply",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "3"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "3",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "3"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "3"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::InvoiceFormatter",
+      "name": "InvoiceFormatter",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "2"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "3",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "2"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "2"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::OrderNotifier",
+      "name": "OrderNotifier",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "2"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "2"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::OrderRepository",
+      "name": "OrderRepository",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "2"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "2"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::PaymentGateway",
+      "name": "PaymentGateway",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "2"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "2"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::PaymentProcessor",
+      "name": "PaymentProcessor",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "2"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "2"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::PriceCalculator",
+      "name": "PriceCalculator",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "1"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "1"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::ShippingPolicy",
+      "name": "ShippingPolicy",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "1"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "1"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::SmsChannel",
+      "name": "SmsChannel",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "1"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "1"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::StockReservation",
+      "name": "StockReservation",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "3"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "3",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "3"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "3"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::StockStore",
+      "name": "StockStore",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "3"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "3",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "3"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "3"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/contracts.py::TaxPolicy",
+      "name": "TaxPolicy",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/contracts.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "1"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "1"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/errors.py::OrderNotFoundError",
+      "name": "OrderNotFoundError",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/errors.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "0",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "0"
+        },
+        {
+          "metric": "dit",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/errors.py::OutOfStockError",
+      "name": "OutOfStockError",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/errors.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "0",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "0"
+        },
+        {
+          "metric": "dit",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/errors.py::PaymentDeclinedError",
+      "name": "PaymentDeclinedError",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/errors.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "0",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "0"
+        },
+        {
+          "metric": "dit",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/errors.py::UnknownCustomerError",
+      "name": "UnknownCustomerError",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/errors.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "0",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "0"
+        },
+        {
+          "metric": "dit",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/inventory_service.py::InventoryService",
+      "name": "InventoryService",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/inventory_service.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "8"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "3",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "3"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "8"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "3"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/notification_service.py::NotificationService",
+      "name": "NotificationService",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/notification_service.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "3"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "5",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "5"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "8"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/payment_service.py::PaymentService",
+      "name": "PaymentService",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/payment_service.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "6"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "6",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "6"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "11"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/domain/pricing_service.py::PricingService",
+      "name": "PricingService",
+      "qualifier": "CLA",
+      "path": "src/shopflow/domain/pricing_service.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "7"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "5",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "5"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "11"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/dto/order_dto.py::CustomerDTO",
+      "name": "CustomerDTO",
+      "qualifier": "CLA",
+      "path": "src/shopflow/dto/order_dto.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "4",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "4"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "0",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "0"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/dto/order_dto.py::OrderDTO",
+      "name": "OrderDTO",
+      "qualifier": "CLA",
+      "path": "src/shopflow/dto/order_dto.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "15",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "14"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "0",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "0"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/dto/order_dto.py::OrderLineDTO",
+      "name": "OrderLineDTO",
+      "qualifier": "CLA",
+      "path": "src/shopflow/dto/order_dto.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "2"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "0",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "0"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/infrastructure/audit_log.py::AuditLogger",
+      "name": "AuditLogger",
+      "qualifier": "CLA",
+      "path": "src/shopflow/infrastructure/audit_log.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "4"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "9"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/infrastructure/notifications.py::EmailSender",
+      "name": "EmailSender",
+      "qualifier": "CLA",
+      "path": "src/shopflow/infrastructure/notifications.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "3"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.5",
+          "bestValue": false
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "5"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/infrastructure/notifications.py::SmsSender",
+      "name": "SmsSender",
+      "qualifier": "CLA",
+      "path": "src/shopflow/infrastructure/notifications.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "3"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.5",
+          "bestValue": false
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "5"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/infrastructure/payment_gateway.py::CardPaymentGateway",
+      "name": "CardPaymentGateway",
+      "qualifier": "CLA",
+      "path": "src/shopflow/infrastructure/payment_gateway.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "5"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.5",
+          "bestValue": false
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "7"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/infrastructure/payment_gateway.py::PaymentResult",
+      "name": "PaymentResult",
+      "qualifier": "CLA",
+      "path": "src/shopflow/infrastructure/payment_gateway.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "0"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "0",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "0"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "0"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/infrastructure/persistence.py::CustomerRepository",
+      "name": "CustomerRepository",
+      "qualifier": "CLA",
+      "path": "src/shopflow/infrastructure/persistence.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "4"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "2"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "7"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/infrastructure/persistence.py::InventoryRepository",
+      "name": "InventoryRepository",
+      "qualifier": "CLA",
+      "path": "src/shopflow/infrastructure/persistence.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "7"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "11"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "5"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/infrastructure/persistence.py::SqliteOrderRepository",
+      "name": "SqliteOrderRepository",
+      "qualifier": "CLA",
+      "path": "src/shopflow/infrastructure/persistence.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "11"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "3",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "3"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.25",
+          "bestValue": false
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "20"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "4"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/reporting/exporters.py::BaseReportExporter",
+      "name": "BaseReportExporter",
+      "qualifier": "CLA",
+      "path": "src/shopflow/reporting/exporters.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "19"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "1",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.833",
+          "bestValue": false
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "23"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "13"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/reporting/exporters.py::CsvReportExporter",
+      "name": "CsvReportExporter",
+      "qualifier": "CLA",
+      "path": "src/shopflow/reporting/exporters.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "15"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "1"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.571",
+          "bestValue": false
+        },
+        {
+          "metric": "lcom4",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "15"
+        },
+        {
+          "metric": "dit",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "pim",
+          "value": "15"
+        },
+        {
+          "metric": "nmo",
+          "value": "6",
+          "bestValue": false
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/reporting/exporters.py::SalesCsvReportExporter",
+      "name": "SalesCsvReportExporter",
+      "qualifier": "CLA",
+      "path": "src/shopflow/reporting/exporters.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "26"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "2"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.4",
+          "bestValue": false
+        },
+        {
+          "metric": "lcom4",
+          "value": "3",
+          "bestValue": false
+        },
+        {
+          "metric": "rfc",
+          "value": "33"
+        },
+        {
+          "metric": "dit",
+          "value": "3",
+          "bestValue": false
+        },
+        {
+          "metric": "pim",
+          "value": "21"
+        },
+        {
+          "metric": "nmo",
+          "value": "5",
+          "bestValue": false
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/services/fraud.py::FraudChecker",
+      "name": "FraudChecker",
+      "qualifier": "CLA",
+      "path": "src/shopflow/services/fraud.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "6"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.75",
+          "bestValue": false
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "6"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/services/invoice.py::InvoiceRenderer",
+      "name": "InvoiceRenderer",
+      "qualifier": "CLA",
+      "path": "src/shopflow/services/invoice.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "4"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "2",
+          "bestValue": false
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "2"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "4"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/services/pricing.py::CurrencyConverter",
+      "name": "CurrencyConverter",
+      "qualifier": "CLA",
+      "path": "src/shopflow/services/pricing.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "5"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "6"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/services/pricing.py::DiscountEngine",
+      "name": "DiscountEngine",
+      "qualifier": "CLA",
+      "path": "src/shopflow/services/pricing.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "4"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "6"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/services/pricing.py::TaxCalculator",
+      "name": "TaxCalculator",
+      "qualifier": "CLA",
+      "path": "src/shopflow/services/pricing.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "5"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "8"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "2"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "key": "shopflow-lab8:src/shopflow/services/shipping.py::ShippingRateService",
+      "name": "ShippingRateService",
+      "qualifier": "CLA",
+      "path": "src/shopflow/services/shipping.py",
+      "language": "py",
+      "measures": [
+        {
+          "metric": "wmc",
+          "value": "4"
+        },
+        {
+          "metric": "coupling_between_objects",
+          "value": "0",
+          "bestValue": true
+        },
+        {
+          "metric": "afferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "efferent_couplings",
+          "value": "0"
+        },
+        {
+          "metric": "cohesion_in_methods",
+          "value": "0.0",
+          "bestValue": true
+        },
+        {
+          "metric": "lcom4",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "rfc",
+          "value": "6"
+        },
+        {
+          "metric": "dit",
+          "value": "1",
+          "bestValue": true
+        },
+        {
+          "metric": "pim",
+          "value": "1"
+        },
+        {
+          "metric": "nmo",
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    }
+  ]
+}
