@@ -1,13 +1,31 @@
-"""Composition root + фасад застосунку (стабільний API для тестів і демо)."""
+"""Composition root + фасад застосунку (стабільний API для тестів і демо).
+
+ЛР8 (PASS): єдине місце, яке знає конкретні класи. Тут контракти з domain/contracts.py
+зв'язуються з реалізаціями інфраструктури через впровадження залежностей у конструктори.
+"""
 from __future__ import annotations
 
 import sqlite3
 from decimal import Decimal
+from types import SimpleNamespace
 from typing import Iterable, List, Optional, Tuple
 
-from shopflow.domain.order_processor import OrderProcessor
-from shopflow.dto.order_dto import CustomerDTO, OrderDTO
-from shopflow.infrastructure.persistence import CustomerRepository, InventoryRepository, open_database
+from shopflow.domain.checkout_service import CheckoutService
+from shopflow.domain.inventory_service import InventoryService
+from shopflow.domain.notification_service import NotificationService
+from shopflow.domain.payment_service import PaymentService
+from shopflow.domain.pricing_service import PricingService, estimate_shipping
+from shopflow.dto.order_dto import CustomerDTO, OrderDTO, OrderLineDTO
+from shopflow.infrastructure.audit_log import AuditLogger
+from shopflow.infrastructure.notifications import EmailSender, SmsSender
+from shopflow.infrastructure.payment_gateway import CardPaymentGateway
+from shopflow.infrastructure.persistence import (CustomerRepository, InventoryRepository,
+                                                 SqliteOrderRepository, open_database)
+from shopflow.reporting.exporters import SalesCsvReportExporter
+from shopflow.services.fraud import FraudChecker
+from shopflow.services.invoice import InvoiceRenderer
+from shopflow.services.pricing import CurrencyConverter, DiscountEngine, TaxCalculator
+from shopflow.services.shipping import ShippingRateService
 
 CUSTOMERS = [
     CustomerDTO("C-001", "Olena Kovalenko", "olena@example.com", "+380501112233", "UA"),
@@ -32,49 +50,74 @@ def seed_demo_data(conn: sqlite3.Connection) -> None:
         inventory.add_product(sku, title, price, qty)
 
 
-def build_application(db_path: str = ":memory:") -> OrderProcessor:
+def build_application(db_path: str = ":memory:") -> SimpleNamespace:
     conn = open_database(db_path)
     seed_demo_data(conn)
-    return OrderProcessor(conn)
+    app = SimpleNamespace(
+        orders=SqliteOrderRepository(conn), customers=CustomerRepository(conn),
+        catalog=InventoryRepository(conn), rates=CurrencyConverter(), shipping=ShippingRateService(),
+        email=EmailSender(), sms=SmsSender(), audit=AuditLogger(), documents=InvoiceRenderer(),
+    )
+    app.pricing = PricingService(TaxCalculator(), DiscountEngine(), app.shipping, app.rates)
+    app.checkout = CheckoutService(
+        pricing=app.pricing,
+        stock=InventoryService(app.catalog),
+        payments=PaymentService(CardPaymentGateway(), FraudChecker(), app.rates, app.audit),
+        orders=app.orders,
+        notifier=NotificationService(app.customers, app.email, app.sms, app.documents),
+        audit=app.audit,
+    )
+    return app
 
 
-def quote(app: OrderProcessor, customer_id: str, items: Iterable[Tuple[str, int]], ship_to: str,
+def _draft(app: SimpleNamespace, customer_id: str, items: Iterable[Tuple[str, int]], ship_to: str,
+           currency: str, promo_code: Optional[str]) -> OrderDTO:
+    app.customers.get(customer_id)                       # невідомий клієнт -> UnknownCustomerError
+    lines = [OrderLineDTO(sku, qty, app.catalog.price_of(sku)) for sku, qty in items]
+    return OrderDTO(order_id=app.orders.next_id(), customer_id=customer_id, ship_to=ship_to.upper(),
+                    lines=lines, currency=currency, promo_code=promo_code)
+
+
+def quote(app: SimpleNamespace, customer_id: str, items: Iterable[Tuple[str, int]], ship_to: str,
           currency: str = "EUR", promo_code: Optional[str] = None) -> OrderDTO:
-    return app.quote(customer_id, items, ship_to, currency, promo_code)
+    return app.pricing.price(_draft(app, customer_id, items, ship_to, currency, promo_code))
 
 
-def place_order(app: OrderProcessor, customer_id: str, items: Iterable[Tuple[str, int]], ship_to: str,
+def place_order(app: SimpleNamespace, customer_id: str, items: Iterable[Tuple[str, int]], ship_to: str,
                 currency: str = "EUR", promo_code: Optional[str] = None) -> OrderDTO:
-    return app.place_order(customer_id, items, ship_to, currency, promo_code)
+    return app.checkout.place_order(_draft(app, customer_id, items, ship_to, currency, promo_code))
 
 
-def refund(app: OrderProcessor, order_id: str) -> OrderDTO:
-    return app.refund_order(order_id)
+def refund(app: SimpleNamespace, order_id: str) -> OrderDTO:
+    return app.checkout.refund_order(order_id)
 
 
-def invoice(app: OrderProcessor, order_id: str) -> str:
-    return app.render_invoice(order_id)
+def invoice(app: SimpleNamespace, order_id: str) -> str:
+    order = app.orders.get(order_id)
+    return app.documents.render(order, app.customers.get(order.customer_id))
 
 
-def sales_report(app: OrderProcessor) -> str:
-    return app.export_sales_report()
+def sales_report(app: SimpleNamespace) -> str:
+    exporter = SalesCsvReportExporter()
+    exporter.add_orders(app.orders.list_by_status("PAID"))
+    return exporter.render()
 
 
-def shipping_estimate(app: OrderProcessor, country: str, items_count: int, currency: str = "EUR") -> Decimal:
-    return app.estimate_shipping(country, items_count, currency)
+def shipping_estimate(app: SimpleNamespace, country: str, items_count: int, currency: str = "EUR") -> Decimal:
+    return estimate_shipping(app.shipping, app.rates, country, items_count, currency)
 
 
-def stock_level(app: OrderProcessor, sku: str) -> int:
-    return app.inventory.available(sku)
+def stock_level(app: SimpleNamespace, sku: str) -> int:
+    return app.catalog.available(sku)
 
 
-def sent_emails(app: OrderProcessor) -> List[Tuple[str, str, str]]:
+def sent_emails(app: SimpleNamespace) -> List[Tuple[str, str, str]]:
     return app.email.sent()
 
 
-def sent_sms(app: OrderProcessor) -> List[Tuple[str, str]]:
+def sent_sms(app: SimpleNamespace) -> List[Tuple[str, str]]:
     return app.sms.sent()
 
 
-def audit_trail(app: OrderProcessor) -> List[str]:
-    return app.audit_trail()
+def audit_trail(app: SimpleNamespace) -> List[str]:
+    return app.audit.entries()

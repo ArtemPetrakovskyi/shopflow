@@ -41,9 +41,13 @@ class CurrencyConverter:
     def __init__(self, rates: Optional[Dict[str, str]] = None) -> None:
         self._rates = {k: Decimal(v) for k, v in (rates or DEFAULT_FX).items()}
 
-    def convert(self, amount: Decimal, currency: str) -> Decimal:
-        """Конвертує суму з базової валюти (EUR) у валюту `currency`."""
-        return money(Decimal(amount) * self._rates[currency])
+    def convert(self, amount: Decimal, source: str, target: str) -> Decimal:
+        """Конвертує суму з валюти `source` у валюту `target`.
+
+        Бізнес-зміна (multi-currency price lists): ціни більше не обов'язково
+        зберігаються в EUR, тому валюту-джерело тепер треба вказувати явно.
+        """
+        return money(Decimal(amount) / self._rates[source] * self._rates[target])
 
     def to_base(self, amount: Decimal, currency: str) -> Decimal:
         """Конвертує суму з валюти `currency` у базову валюту (EUR)."""
