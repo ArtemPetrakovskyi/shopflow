@@ -21,7 +21,8 @@ from shopflow.infrastructure.notifications import EmailSender, SmsSender
 from shopflow.infrastructure.payment_gateway import CardPaymentGateway
 from shopflow.infrastructure.persistence import (CustomerRepository, InventoryRepository,
                                                  SqliteOrderRepository, open_database)
-from shopflow.reporting.exporters import SalesCsvReportExporter
+from shopflow.reporting.sales_report import SalesLedger, SalesReportExporter
+from shopflow.reporting.table_renderer import CsvTableRenderer
 from shopflow.services.fraud import FraudChecker
 from shopflow.services.invoice import InvoiceRenderer
 from shopflow.services.pricing import CurrencyConverter, DiscountEngine, TaxCalculator
@@ -97,10 +98,9 @@ def invoice(app: SimpleNamespace, order_id: str) -> str:
     return app.documents.render(order, app.customers.get(order.customer_id))
 
 
-def sales_report(app: SimpleNamespace) -> str:
-    exporter = SalesCsvReportExporter()
-    exporter.add_orders(app.orders.list_by_status("PAID"))
-    return exporter.render()
+def sales_report(app: SimpleNamespace, locale: str = "en") -> str:
+    exporter = SalesReportExporter(CsvTableRenderer(delimiter=";", locale=locale))
+    return exporter.render(SalesLedger(app.orders.list_by_status("PAID")))
 
 
 def shipping_estimate(app: SimpleNamespace, country: str, items_count: int, currency: str = "EUR") -> Decimal:

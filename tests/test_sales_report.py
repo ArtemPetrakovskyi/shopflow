@@ -1,10 +1,11 @@
-"""Тести звітності: поведінковий (через фасад) + модульні тести експортера."""
+"""Тести звітності: поведінковий (через фасад, НЕ змінювався) + модульні тести нових класів."""
 import unittest
 from decimal import Decimal
 
 from shopflow import bootstrap
 from shopflow.dto.order_dto import OrderDTO, OrderLineDTO
-from shopflow.reporting.exporters import CsvReportExporter, SalesCsvReportExporter
+from shopflow.reporting.sales_report import SalesLedger, SalesReportExporter
+from shopflow.reporting.table_renderer import CsvTableRenderer
 
 EXPECTED_REPORT = """order_id;customer;items;currency;total
 ORD-0001;C-001;3;EUR;176.11
@@ -28,28 +29,29 @@ class SalesReportBehaviourTest(unittest.TestCase):
         self.assertEqual(bootstrap.sales_report(app), EXPECTED_REPORT)
 
 
-class SalesExporterUnitTest(unittest.TestCase):
+class SalesReportUnitTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.orders = [_order("A", "EUR", "10.00", ("KB-01", 2)),
-                       _order("B", "EUR", "30.00", ("KB-01", 1), ("MS-02", 5)),
-                       _order("C", "USD", "7.50", ("CB-10", 1))]
+        self.ledger = SalesLedger([_order("A", "EUR", "10.00", ("KB-01", 2)),
+                                   _order("B", "EUR", "30.00", ("KB-01", 1), ("MS-02", 5)),
+                                   _order("C", "USD", "7.50", ("CB-10", 1))])
 
     def test_revenue_and_average(self) -> None:
-        exporter = SalesCsvReportExporter()
-        exporter.add_orders(self.orders)
-        self.assertEqual(exporter.revenue_by_currency(), {"EUR": Decimal("40.00"), "USD": Decimal("7.50")})
-        self.assertEqual(exporter.average_order_value("EUR"), Decimal("20.00"))
-        self.assertEqual(exporter.top_products(1), [("MS-02", 5)])
+        self.assertEqual(self.ledger.revenue_by_currency(), {"EUR": Decimal("40.00"), "USD": Decimal("7.50")})
+        self.assertEqual(self.ledger.average_order_value("EUR"), Decimal("20.00"))
+        self.assertEqual(self.ledger.top_products(1), [("MS-02", 5)])
 
     def test_render_contains_footer_per_currency(self) -> None:
-        exporter = SalesCsvReportExporter()
-        exporter.add_orders(self.orders)
-        self.assertTrue(exporter.render().endswith("TOTAL;USD;1 orders;-;7.50"))
+        exporter = SalesReportExporter(CsvTableRenderer())
+        self.assertTrue(exporter.render(self.ledger).endswith("TOTAL;USD;1 orders;-;7.50"))
 
     def test_csv_escaping(self) -> None:
-        exporter = CsvReportExporter("x", delimiter=",")
-        exporter.add_row(["a,b", 'say "hi"'])
-        self.assertEqual(exporter.render_body(), '"a,b","say ""hi"""')
+        renderer = CsvTableRenderer(delimiter=",")
+        self.assertEqual(renderer.render([], [["a,b", 'say "hi"']]), '"a,b","say ""hi"""')
+
+    def test_uk_locale_change_is_isolated(self) -> None:
+        """Зміна, що в стані FAIL каскадно ламала ієрархію, тепер локалізована в одному помічнику."""
+        exporter = SalesReportExporter(CsvTableRenderer(locale="uk"))
+        self.assertTrue(exporter.render(self.ledger).endswith("TOTAL;USD;1 orders;-;7,50"))
 
 
 if __name__ == "__main__":
