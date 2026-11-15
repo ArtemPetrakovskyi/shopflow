@@ -1,0 +1,381 @@
+"""HTTP-сервер з підмножиною SonarQube Web API (порт :9000) + веб-дашборд.
+
+Реалізовані ендпоінти (формат відповідей як у SonarQube Web API):
+  GET  /api/system/status
+  GET  /api/server/version
+  GET  /api/authentication/validate
+  POST /api/ce/submit                    (приймає звіт сканера)
+  GET  /api/ce/task?id=
+  GET  /api/projects/search
+  GET  /api/metrics/search
+  GET  /api/measures/component?component=&metricKeys=[&additionalFields=metrics,period]
+  GET  /api/measures/component_tree?component=&metricKeys=&qualifiers=FIL,CLA[&s=metric&metricSort=&asc=]
+  GET  /api/measures/search_history?component=&metrics=
+  GET  /api/qualitygates/project_status?projectKey=|analysisId=
+  GET  /api/project_analyses/search?project=
+Розширення ooaudit (не входять у SonarQube):
+  GET  /api/ooaudit/dsm?project=          — матриця зв'язності (Coupling Matrix)
+  GET  /api/ooaudit/analysis?id=          — повний збережений аналіз (для архіву в git)
+  POST /api/ooaudit/restore               — імпорт архівних аналізів
+"""
+from __future__ import annotations
+
+import base64
+import json
+import sys
+import threading
+from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+from urllib.parse import parse_qs, urlparse
+
+from ooaudit import SERVER_NAME, __version__
+from ooaudit import dashboard
+from ooaudit.store import CLASS_KEYS, METRICS, AnalysisStore, fmt
+
+BEST = {"coupling_between_objects": 0, "cohesion_in_methods": 0, "lcom4": 1, "dit": 1, "nmo": 0,
+        "test_errors": 0, "test_failures": 0, "new_coupling_between_objects": 0,
+        "new_cohesion_in_methods": 0, "new_dit": 1, "new_nmo": 0}
+PUBLIC_PREFIXES = ("/api/system/status", "/api/server/version", "/api/authentication/validate")
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, msg: str) -> None:
+        super().__init__(msg)
+        self.status, self.msg = status, msg
+
+
+# -------------------------------------------------------------------- component helpers
+def component_key(project: str, path: Optional[str] = None, cls: Optional[str] = None) -> str:
+    if path is None:
+        return project
+    return f"{project}:{path}" + (f"::{cls}" if cls else "")
+
+
+def resolve_component(analysis: dict, key: str) -> Tuple[str, dict, dict]:
+    """-> (qualifier, component json without measures, measures dict)."""
+    project = analysis["projectKey"]
+    report, measures = analysis["report"], analysis["measures"]
+    if key == project:
+        return "TRK", {"key": key, "name": analysis["projectName"], "qualifier": "TRK"}, measures["project"]
+    if not key.startswith(project + ":"):
+        raise ApiError(404, f"Component key '{key}' not found")
+    rest = key[len(project) + 1:]
+    if "::" in rest:
+        path, cls_name = rest.split("::", 1)
+        for c in report["classes"]:
+            if c["path"] == path and c["name"] == cls_name:
+                comp = {"key": key, "name": cls_name, "qualifier": "CLA", "path": path,
+                        "language": "py", "line": c["line"]}
+                return "CLA", comp, measures["classes"][c["qualname"]]
+        raise ApiError(404, f"Component key '{key}' not found")
+    if rest in measures["files"]:
+        comp = {"key": key, "name": rest.rsplit("/", 1)[-1], "qualifier": "FIL", "path": rest, "language": "py"}
+        return "FIL", comp, measures["files"][rest]
+    raise ApiError(404, f"Component key '{key}' not found")
+
+
+def measure_list(values: dict, keys: List[str]) -> List[dict]:
+    out = []
+    for k in keys:
+        if k not in values:
+            continue
+        item: Dict[str, object] = {"metric": k}
+        if k.startswith("new_"):
+            item["period"] = {"index": 1, "value": fmt(k, values[k])}
+            if k in BEST:
+                item["period"]["bestValue"] = values[k] == BEST[k]
+        else:
+            item["value"] = fmt(k, values[k])
+            if k in BEST:
+                item["bestValue"] = values[k] == BEST[k]
+        out.append(item)
+    return out
+
+
+def metric_definition(key: str) -> dict:
+    name, domain, kind, desc, direction, _agg = METRICS[key]
+    return {"key": key, "name": name, "description": desc, "domain": domain, "type": kind,
+            "higherValuesAreBetter": direction > 0, "qualitative": direction != 0, "hidden": False}
+
+
+# -------------------------------------------------------------------- request handler
+class Handler(BaseHTTPRequestHandler):
+    server_version = f"ooaudit/{__version__}"
+    store: AnalysisStore = None          # type: ignore[assignment]
+    token: str = ""
+    quiet: bool = False
+
+    # ---- plumbing
+    def log_message(self, fmt_: str, *args) -> None:  # noqa: N802 - stdlib name
+        if self.quiet:
+            return
+        stamp = datetime.now().strftime("%Y.%m.%d %H:%M:%S")
+        sys.stderr.write(f"{stamp} INFO  web[http] {self.command} {self.path} -> {args[1] if len(args) > 1 else ''}\n")
+
+    def _send(self, status: int, body: bytes, ctype: str) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _json(self, data: object, status: int = 200) -> None:
+        self._send(status, json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
+                   "application/json;charset=utf-8")
+
+    def _authorized(self) -> bool:
+        header = self.headers.get("Authorization", "")
+        if header.startswith("Basic "):
+            try:
+                user = base64.b64decode(header[6:]).decode("utf-8").split(":", 1)[0]
+            except (ValueError, UnicodeDecodeError):
+                return False
+            return user == self.token
+        if header.startswith("Bearer "):
+            return header[7:].strip() == self.token
+        return False
+
+    def _params(self) -> Dict[str, str]:
+        return {k: v[-1] for k, v in parse_qs(urlparse(self.path).query).items()}
+
+    def _analysis(self, project: str, params: Dict[str, str]) -> dict:
+        if params.get("analysisId"):
+            found = self.store.get(params["analysisId"])
+            if not found:
+                raise ApiError(404, f"Analysis '{params['analysisId']}' not found")
+            return found
+        latest = self.store.latest(project)
+        if latest is None:
+            raise ApiError(404, f"Component key '{project}' not found")
+        return latest
+
+    # ---- verbs
+    def do_GET(self) -> None:  # noqa: N802
+        self._dispatch("GET")
+
+    def do_POST(self) -> None:  # noqa: N802
+        self._dispatch("POST")
+
+    def _dispatch(self, verb: str) -> None:
+        route = urlparse(self.path).path.rstrip("/") or "/"
+        params = self._params()
+        try:
+            if route.startswith("/api/"):
+                if not route.startswith(PUBLIC_PREFIXES) and not self._authorized():
+                    self._json({"errors": [{"msg": "Authentication is required"}]}, 401)
+                    return
+                handler = getattr(self, f"api_{verb.lower()}_" + route[5:].replace("/", "_"), None)
+                if handler is None:
+                    raise ApiError(404, f"Unknown url : {route}")
+                self._json(handler(params))
+            elif verb == "GET":
+                html = dashboard.render_page(route, params, self.store)
+                if html is None:
+                    self._send(302, b"", "text/plain")
+                    return
+                self._send(200, html.encode("utf-8"), "text/html;charset=utf-8")
+            else:
+                raise ApiError(405, "Method not allowed")
+        except ApiError as err:
+            self._json({"errors": [{"msg": err.msg}]}, err.status)
+        except Exception as exc:  # pragma: no cover - захист сервера від падіння
+            self._json({"errors": [{"msg": f"{type(exc).__name__}: {exc}"}]}, 500)
+
+    def send_response(self, code: int, message: Optional[str] = None) -> None:
+        super().send_response(code, message)
+        if code == 302:
+            self.send_header("Location", "/projects")
+
+    # ---- API: system
+    def api_get_system_status(self, _p: dict) -> dict:
+        return {"id": "OOAUDIT-LAB8", "version": __version__, "status": "UP"}
+
+    def api_get_server_version(self, _p: dict) -> dict:
+        return {"server": SERVER_NAME, "version": __version__, "api": "SonarQube Web API subset"}
+
+    def api_get_authentication_validate(self, _p: dict) -> dict:
+        return {"valid": self._authorized()}
+
+    # ---- API: compute engine
+    def api_post_ce_submit(self, params: dict) -> dict:
+        length = int(self.headers.get("Content-Length", "0"))
+        report = json.loads(self.rfile.read(length).decode("utf-8"))
+        report.setdefault("projectKey", params.get("projectKey"))
+        if not report.get("projectKey"):
+            raise ApiError(400, "The 'projectKey' parameter is missing")
+        result = self.store.submit(report)
+        analysis = result["analysis"]
+        return {"taskId": result["taskId"], "projectId": analysis["projectKey"],
+                "analysisId": analysis["key"], "qualityGateStatus": analysis["qualityGate"]["status"]}
+
+    def api_get_ce_task(self, params: dict) -> dict:
+        task = self.store.tasks.get(params.get("id", ""))
+        if not task:
+            raise ApiError(404, f"No activity found for task '{params.get('id')}'")
+        return {"task": task}
+
+    # ---- API: projects & metrics
+    def api_get_projects_search(self, _p: dict) -> dict:
+        comps = [{"key": k, "name": v[-1]["projectName"], "qualifier": "TRK",
+                  "lastAnalysisDate": v[-1]["date"], "revision": v[-1].get("revision")}
+                 for k, v in self.store.projects.items() if v]
+        return {"paging": {"pageIndex": 1, "pageSize": 100, "total": len(comps)}, "components": comps}
+
+    def api_get_metrics_search(self, _p: dict) -> dict:
+        items = [metric_definition(k) for k in METRICS]
+        return {"metrics": items, "total": len(items), "p": 1, "ps": len(items)}
+
+    # ---- API: measures
+    def _keys(self, params: dict, name: str = "metricKeys") -> List[str]:
+        keys = [k.strip() for k in params.get(name, "").split(",") if k.strip()]
+        if not keys:
+            raise ApiError(400, f"The '{name}' parameter is missing")
+        unknown = [k for k in keys if k not in METRICS]
+        if unknown:
+            raise ApiError(404, f"The following metric keys are not found: {', '.join(unknown)}")
+        return keys
+
+    def api_get_measures_component(self, params: dict) -> dict:
+        key = params.get("component")
+        if not key:
+            raise ApiError(400, "The 'component' parameter is missing")
+        keys = self._keys(params)
+        analysis = self._analysis(key.split(":")[0], params)
+        _q, comp, values = resolve_component(analysis, key)
+        comp["measures"] = measure_list(values, keys)
+        out: Dict[str, object] = {"component": comp}
+        extra = params.get("additionalFields", "")
+        if "metrics" in extra:
+            out["metrics"] = [metric_definition(k) for k in keys]
+        if "period" in extra and analysis["newCode"]["mode"] == "SPECIFIC_ANALYSIS":
+            out["period"] = {"mode": "SPECIFIC_ANALYSIS", "date": analysis["newCode"]["referenceDate"],
+                             "parameter": analysis["newCode"]["reference"]}
+        return out
+
+    def api_get_measures_component_tree(self, params: dict) -> dict:
+        key = params.get("component")
+        if not key:
+            raise ApiError(400, "The 'component' parameter is missing")
+        keys = self._keys(params)
+        analysis = self._analysis(key.split(":")[0], params)
+        _q, base, base_values = resolve_component(analysis, key)
+        base["measures"] = measure_list(base_values, keys)
+        quals = [q.strip() for q in params.get("qualifiers", "FIL,CLA").split(",")]
+        project = analysis["projectKey"]
+        rows = []
+        prefix = base.get("path", "")
+        new_classes = set(analysis["newCode"]["classes"])
+        if "FIL" in quals:
+            for path, values in analysis["measures"]["files"].items():
+                if path.startswith(prefix):
+                    rows.append(({"key": component_key(project, path), "name": path.rsplit("/", 1)[-1],
+                                  "qualifier": "FIL", "path": path, "language": "py"}, values))
+        if "CLA" in quals:
+            for c in analysis["report"]["classes"]:
+                if c["path"].startswith(prefix):
+                    comp = {"key": component_key(project, c["path"], c["name"]), "name": c["name"],
+                            "qualifier": "CLA", "path": c["path"], "language": "py"}
+                    if analysis["newCode"]["mode"] == "SPECIFIC_ANALYSIS":
+                        comp["isNewCode"] = c["qualname"] in new_classes
+                    rows.append((comp, analysis["measures"]["classes"][c["qualname"]]))
+        query = params.get("q", "").lower()
+        if query:
+            rows = [r for r in rows if query in r[0]["name"].lower()]
+        sort, asc = params.get("s", "name"), params.get("asc", "true") != "false"
+        if sort == "metric" and params.get("metricSort"):
+            metric = params["metricSort"]
+            rows.sort(key=lambda r: (r[1].get(metric, 0), r[0]["name"]), reverse=not asc)
+        else:
+            rows.sort(key=lambda r: r[0].get("path", "") + r[0]["name"], reverse=not asc)
+        page, size = int(params.get("p", 1)), int(params.get("ps", 100))
+        chunk = rows[(page - 1) * size: page * size]
+        comps = []
+        for comp, values in chunk:
+            comp["measures"] = measure_list(values, keys)
+            comps.append(comp)
+        return {"paging": {"pageIndex": page, "pageSize": size, "total": len(rows)},
+                "baseComponent": base, "components": comps}
+
+    def api_get_measures_search_history(self, params: dict) -> dict:
+        key = params.get("component", "")
+        keys = self._keys(params, "metrics")
+        project = key.split(":")[0]
+        history = []
+        for k in keys:
+            points = []
+            for analysis in self.store.analyses(project):
+                try:
+                    _q, _c, values = resolve_component(analysis, key)
+                except ApiError:
+                    continue
+                if k in values:
+                    points.append({"date": analysis["date"], "value": fmt(k, values[k])})
+            history.append({"metric": k, "history": points})
+        if not self.store.analyses(project):
+            raise ApiError(404, f"Component key '{key}' not found")
+        return {"paging": {"pageIndex": 1, "pageSize": 100, "total": len(history)}, "measures": history}
+
+    # ---- API: quality gate & activity
+    def api_get_qualitygates_project_status(self, params: dict) -> dict:
+        if params.get("analysisId"):
+            analysis = self._analysis("", params)
+        else:
+            analysis = self._analysis(params.get("projectKey", ""), params)
+        gate = analysis["qualityGate"]
+        status = {"status": gate["status"], "conditions": gate["conditions"],
+                  "ignoredConditions": gate["ignoredConditions"]}
+        if "period" in gate:
+            status["period"] = gate["period"]
+        return {"projectStatus": status}
+
+    def api_get_project_analyses_search(self, params: dict) -> dict:
+        project = params.get("project", "")
+        items = []
+        for a in reversed(self.store.analyses(project)):
+            events = [{"key": f"E{a['key'][1:9]}", "category": "OTHER", "name": a["label"]},
+                      {"key": f"Q{a['key'][1:9]}", "category": "QUALITY_GATE",
+                       "name": "Passed" if a["qualityGate"]["status"] == "OK" else "Failed"}]
+            items.append({"key": a["key"], "date": a["date"], "events": events,
+                          "projectVersion": a["projectVersion"], "revision": a.get("revision"),
+                          "detectedCI": None, "manualNewCodePeriodBaseline": a["label"] == "BASELINE"})
+        return {"paging": {"pageIndex": 1, "pageSize": 100, "total": len(items)}, "analyses": items}
+
+    # ---- API: extensions
+    def api_get_ooaudit_dsm(self, params: dict) -> dict:
+        analysis = self._analysis(params.get("project", ""), params)
+        dsm = analysis["report"]["dsm"]
+        by_q = {c["qualname"]: c for c in analysis["report"]["classes"]}
+        classes = [{"key": component_key(analysis["projectKey"], by_q[q]["path"], by_q[q]["name"]),
+                    "name": by_q[q]["name"],
+                    "cbo": analysis["measures"]["classes"][q]["coupling_between_objects"]} for q in dsm["classes"]]
+        return {"analysisId": analysis["key"], "classes": classes, "matrix": dsm["matrix"],
+                "legend": "matrix[i][j] = number of static references from class i to class j"}
+
+    def api_get_ooaudit_analysis(self, params: dict) -> dict:
+        found = self.store.get(params.get("id", ""))
+        if not found:
+            raise ApiError(404, f"Analysis '{params.get('id')}' not found")
+        return found
+
+    def api_post_ooaudit_restore(self, _p: dict) -> dict:
+        length = int(self.headers.get("Content-Length", "0"))
+        payload = json.loads(self.rfile.read(length).decode("utf-8"))
+        items = payload if isinstance(payload, list) else [payload]
+        restored = sum(1 for a in items if self.store.restore(a))
+        return {"restored": restored, "total": len(items)}
+
+
+# -------------------------------------------------------------------- bootstrap
+def create_server(host: str, port: int, data_dir: Path, token: str, quiet: bool = False) -> ThreadingHTTPServer:
+    handler = type("BoundHandler", (Handler,), {"store": AnalysisStore(data_dir), "token": token, "quiet": quiet})
+    server = ThreadingHTTPServer((host, port), handler)
+    server.daemon_threads = True
+    return server
+
+
+def start_in_background(host: str, port: int, data_dir: Path, token: str, quiet: bool = True) -> ThreadingHTTPServer:
+    server = create_server(host, port, data_dir, token, quiet)
+    threading.Thread(target=server.serve_forever, name="metric-server", daemon=True).start()
+    return server
