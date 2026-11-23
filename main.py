@@ -23,7 +23,7 @@ from pathlib import Path
 from ooaudit.client import SonarApi, archive_latest, fetch_all
 from ooaudit.scanner import run_scan
 from ooaudit.server import start_in_background
-from ooaudit.util import DEFAULT_TOKEN, force_utf8_stdout, read_properties
+from ooaudit.util import DEFAULT_TOKEN, data_dir, default_port, force_utf8_stdout, read_properties
 
 ROOT = Path(__file__).resolve().parent
 
@@ -36,21 +36,20 @@ def server_is_up(url: str) -> bool:
         return False
 
 
-def restore_history(api: SonarApi, project: str) -> int:
-    url, status, _raw, data = api.get("/api/project_analyses/search", project=project)
-    if status == 200 and data.get("analyses"):
-        return 0
-    files = sorted((ROOT / "reports" / "analyses").glob("*.json"))
-    if not files:
-        return 0
-    payload = [json.loads(f.read_text(encoding="utf-8")) for f in files]
-    return api.post_json("/api/ooaudit/restore", payload)["restored"]
+def print_hotspots(api: SonarApi, project: str, top: int = 5) -> None:
+    _u, status, _raw, data = api.get("/api/ooaudit/hotspots", project=project, top=top)
+    if status != 200:
+        return
+    print(f"\n=== Top {top} design hotspots, risk = {data['formula']} ===")
+    for h in data["hotspots"]:
+        print(f"  {h['risk']:>8.1f}  {h['severity']:<6}  {h['name']:<24} WMC={h['wmc']:<3} CBO={h['cbo']:<3} "
+              f"LCOM*={h['lcom']:.2f}  {'; '.join(h['findings'])}")
 
 
 def main() -> None:
     force_utf8_stdout()
     parser = argparse.ArgumentParser(description="ShopFlow OO-design audit pipeline (CK & MOOD)")
-    parser.add_argument("--port", type=int, default=9000)
+    parser.add_argument("--port", type=int, default=default_port())
     parser.add_argument("--label", help="BASELINE | FAIL | PASS (default: from git commit message)")
     parser.add_argument("--snapshot", help="archive results into reports/json/<NAME> and reports/analyses")
     parser.add_argument("--no-serve", action="store_true", help="exit after the report instead of serving")
@@ -70,7 +69,8 @@ def main() -> None:
         print(f"[main] Metric server already running at {base}")
     else:
         try:
-            own_server = start_in_background("127.0.0.1", args.port, ROOT / ".metric-server", token)
+            own_server = start_in_background("127.0.0.1", args.port, data_dir(ROOT), token,
+                                             archive_dir=ROOT / "reports" / "analyses")
         except OSError as exc:
             raise SystemExit(f"[main] Port {args.port} is busy ({exc}). Run: python main.py --port 9100")
         for _ in range(50):
@@ -78,11 +78,10 @@ def main() -> None:
                 break
             time.sleep(0.1)
         print(f"[main] Metric server started at {base} (SonarQube Web API-compatible, no Docker)")
+        if own_server.restored:
+            print(f"[main] Server restored {own_server.restored} archived analyses (Baseline/FAIL/PASS history)")
 
     api = SonarApi(base, token)
-    restored = restore_history(api, project)
-    if restored:
-        print(f"[main] Restored {restored} archived analyses (Baseline/FAIL/PASS history from git states)")
 
     print("[main] Running scanner (sonar-scanner equivalent)...")
     print()
@@ -96,11 +95,13 @@ def main() -> None:
 
     if args.snapshot:
         archive_latest(api, project, ROOT, args.snapshot)
+    print_hotspots(api, project)
 
-    dashboard = f"{base}/dashboard?id={project}"
+    dashboard = f"{base}/hotspots?id={project}"
     print()
     print(f"[main] Raw JSON responses saved to: {out_dir.relative_to(ROOT)}")
-    print(f"[main] Dashboard:       {dashboard}")
+    print(f"[main] Hotspots:        {dashboard}")
+    print(f"[main] Overview:        {base}/dashboard?id={project}")
     print(f"[main] Coupling Matrix: {base}/matrix?id={project}")
     if args.strict and result["qualityGateStatus"] != "OK":
         print("[main] Quality Gate FAILED -> exit code 1 (--strict)")

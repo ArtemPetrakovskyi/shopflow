@@ -30,6 +30,16 @@ def read_properties(path: Path) -> Dict[str, str]:
     return props
 
 
+def default_port() -> int:
+    """Порт сервера метрик: OOAUDIT_PORT або 9000."""
+    return int(os.environ.get("OOAUDIT_PORT", "9000"))
+
+
+def data_dir(root: Path) -> Path:
+    """Каталог runtime-сховища аналізів: OOAUDIT_DATA_DIR або <root>/.metric-server."""
+    return Path(os.environ.get("OOAUDIT_DATA_DIR") or root / ".metric-server")
+
+
 def force_utf8_stdout() -> None:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):

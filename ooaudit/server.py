@@ -32,7 +32,7 @@ from typing import Dict, List, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
 from ooaudit import SERVER_NAME, __version__
-from ooaudit import dashboard
+from ooaudit import dashboard, hotspots
 from ooaudit.store import CLASS_KEYS, METRICS, AnalysisStore, fmt
 
 BEST = {"coupling_between_objects": 0, "cohesion_in_methods": 0, "lcom4": 1, "dit": 1, "nmo": 0,
@@ -370,6 +370,13 @@ class Handler(BaseHTTPRequestHandler):
             raise ApiError(404, f"Analysis '{params.get('id')}' not found")
         return found
 
+    def api_get_ooaudit_hotspots(self, params: dict) -> dict:
+        project = params.get("project", "")
+        analysis = self._analysis(project, params)
+        top = int(params.get("top", "10"))
+        return {"analysisId": analysis["key"], "formula": hotspots.FORMULA,
+                "hotspots": hotspots.rank(analysis, top)}
+
     def api_post_ooaudit_restore(self, _p: dict) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
         payload = json.loads(self.rfile.read(length).decode("utf-8"))
@@ -379,14 +386,27 @@ class Handler(BaseHTTPRequestHandler):
 
 
 # -------------------------------------------------------------------- bootstrap
-def create_server(host: str, port: int, data_dir: Path, token: str, quiet: bool = False) -> ThreadingHTTPServer:
-    handler = type("BoundHandler", (Handler,), {"store": AnalysisStore(data_dir), "token": token, "quiet": quiet})
+def restore_archive(store: AnalysisStore, archive_dir: Optional[Path]) -> int:
+    """Порожнє сховище при старті наповнюється архівом аналізів із git (reports/analyses)."""
+    if archive_dir is None or not archive_dir.exists() or any(store.projects.values()):
+        return 0
+    return sum(1 for f in sorted(archive_dir.glob("*.json"))
+               if store.restore(json.loads(f.read_text(encoding="utf-8"))))
+
+
+def create_server(host: str, port: int, data_dir: Path, token: str, quiet: bool = False,
+                  archive_dir: Optional[Path] = None) -> ThreadingHTTPServer:
+    store = AnalysisStore(data_dir)
+    restored = restore_archive(store, archive_dir)
+    handler = type("BoundHandler", (Handler,), {"store": store, "token": token, "quiet": quiet})
     server = ThreadingHTTPServer((host, port), handler)
     server.daemon_threads = True
+    server.restored = restored
     return server
 
 
-def start_in_background(host: str, port: int, data_dir: Path, token: str, quiet: bool = True) -> ThreadingHTTPServer:
-    server = create_server(host, port, data_dir, token, quiet)
+def start_in_background(host: str, port: int, data_dir: Path, token: str, quiet: bool = True,
+                        archive_dir: Optional[Path] = None) -> ThreadingHTTPServer:
+    server = create_server(host, port, data_dir, token, quiet, archive_dir)
     threading.Thread(target=server.serve_forever, name="metric-server", daemon=True).start()
     return server

@@ -5,7 +5,7 @@ import math
 from html import escape
 from typing import Dict, List, Optional
 
-from ooaudit import SERVER_NAME, __version__
+from ooaudit import SERVER_NAME, __version__, hotspots
 
 CSS = """
 *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI","Selawik",Inter,system-ui,sans-serif;
@@ -72,7 +72,7 @@ def _layout(store, project: str, analysis: dict, tab: str, body: str) -> str:
         f'{"Passed" if a["qualityGate"]["status"] == "OK" else "Failed"}</option>' for a in reversed(items))
     tabs = "".join(
         f'<a class="{"on" if t == tab else ""}" href="/{t}?id={project}&analysis={analysis["key"]}">{n}</a>'
-        for t, n in [("dashboard", "Overview"), ("matrix", "Coupling Matrix"), ("classes", "Classes (CK)"),
+        for t, n in [("dashboard", "Overview"), ("hotspots", "Hotspots"), ("matrix", "Coupling Matrix"), ("classes", "Classes (CK)"),
                      ("inheritance", "Inheritance (Lorenz-Kidd)"), ("activity", "Activity")])
     rev = (analysis.get("revision") or "-")[:8]
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>{escape(analysis['projectName'])} - {SERVER_NAME}</title>
@@ -132,14 +132,7 @@ def _tiles(m: dict) -> str:
 def _hotspots(analysis: dict) -> str:
     rows = []
     for c in analysis["report"]["classes"]:
-        m = c["metrics"]
-        reasons = []
-        if m["efferent_couplings"] > 15 or (m["coupling_between_objects"] > 15 and m["cohesion_in_methods"] > 0.8):
-            reasons.append(f'God Object suspect: Ce={m["efferent_couplings"]}, LCOM*={m["cohesion_in_methods"]:.2f}')
-        if m["dit"] >= 3:
-            reasons.append(f'Inheritance Hell: DIT={m["dit"]}, PIM={m["pim"]}, NMO={m["nmo"]}')
-        elif m["nmo"] >= 3:
-            reasons.append(f'Fragile base: NMO={m["nmo"]}')
+        reasons = hotspots.findings(c["metrics"])
         if reasons:
             rows.append(f'<tr><td><b>{escape(c["name"])}</b><div class="sub mono">{escape(c["path"])}</div></td>'
                         f'<td class="err">{"<br>".join(reasons)}</td></tr>')
@@ -161,6 +154,25 @@ def _top_table(analysis: dict, limit: int = 10) -> str:
             '<th class="n">WMC</th><th class="n">CBO</th><th class="n">Ca</th><th class="n">Ce</th><th class="n">LCOM*</th>'
             f'<th class="n">LCOM4</th><th class="n">RFC</th><th class="n">DIT</th></tr>{rows}</table>'
             '<div class="sub" style="margin-top:6px"><span class="new"></span> new/changed since BASELINE</div></div>')
+
+
+def page_hotspots(analysis: dict) -> str:
+    items = hotspots.rank(analysis, top=15)
+    peak = max([h["risk"] for h in items] + [1.0])
+    css = {"HIGH": "err", "MEDIUM": "warn", "LOW": "ok"}
+    rows = "".join(
+        f'<tr><td><b>{escape(h["name"])}</b><div class="sub mono">{escape(h["path"])}</div></td>'
+        f'<td class="n">{h["risk"]:.1f}</td><td style="width:34%"><div style="background:#e8eef7;border-radius:3px">'
+        f'<div style="width:{100 * h["risk"] / peak:.1f}%;height:10px;border-radius:3px;background:'
+        f'{"#dc2626" if h["severity"] == "HIGH" else "#d97706" if h["severity"] == "MEDIUM" else "#16a34a"}"></div></div></td>'
+        f'<td class="{css[h["severity"]]}">{h["severity"]}</td><td class="n">{h["wmc"]}</td><td class="n">{h["cbo"]}</td>'
+        f'<td class="n">{h["lcom"]:.2f}</td><td class="sub">{escape("; ".join(h["findings"])) or "-"}</td></tr>'
+        for h in items)
+    return (f'<div class="card"><h2>Design hotspots &middot; risk = {escape(hotspots.FORMULA)}</h2>'
+            '<div class="sub" style="margin-bottom:8px">HIGH &ge; 300 &middot; MEDIUM &ge; 100 &middot; LOW &lt; 100. '
+            'Start refactoring from the top of the list.</div>'
+            '<table><tr><th>Class</th><th class="n">Risk</th><th></th><th>Severity</th><th class="n">WMC</th>'
+            f'<th class="n">CBO</th><th class="n">LCOM*</th><th>Findings</th></tr>{rows}</table></div>')
 
 
 def page_dashboard(analysis: dict) -> str:
@@ -388,7 +400,8 @@ def render_page(route: str, params: Dict[str, str], store) -> Optional[str]:
     analysis = store.get(params["analysis"]) if params.get("analysis") else items[-1]
     analysis = analysis or items[-1]
     tab = route.strip("/")
-    pages = {"dashboard": lambda: page_dashboard(analysis), "matrix": lambda: page_matrix(analysis),
+    pages = {"dashboard": lambda: page_dashboard(analysis), "hotspots": lambda: page_hotspots(analysis),
+             "matrix": lambda: page_matrix(analysis),
              "classes": lambda: page_classes(analysis), "inheritance": lambda: page_inheritance(analysis),
              "activity": lambda: page_activity(store, project)}
     if tab not in pages:
