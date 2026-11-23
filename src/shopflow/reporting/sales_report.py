@@ -1,7 +1,7 @@
-"""Reporting: звіт продажів через КОМПОЗИЦІЮ (Replace Inheritance with Composition).
+"""Reporting: звіт продажів через композицію.
 
-Було:  SalesCsvReportExporter -> CsvReportExporter -> BaseReportExporter  (DIT=3, PIM=21, NMO=5)
-Стало: SalesReportExporter --has-a--> TableRenderer (DI)  +  SalesLedger (агрегати)  (DIT=1, NMO=0)
+SalesReportExporter --has-a--> TableRenderer (впроваджується через конструктор) + SalesLedger (агрегати).
+Жодного успадкування реалізації (DIT = 1, NMO = 0). Чому так — docs/architecture/adr/0002.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ HEADER = ("order_id", "customer", "items", "currency", "total")
 
 
 class SalesLedger:
-    """Агрегати продажів (колишні «додані» методи SalesCsvReportExporter)."""
+    """Агрегати продажів: рядки звіту, підсумки за валютами, найпопулярніші товари."""
 
     def __init__(self, orders: Iterable[OrderDTO] = ()) -> None:
         self._orders: List[OrderDTO] = list(orders)
@@ -55,7 +55,7 @@ class SalesLedger:
 
 
 class SalesReportExporter:
-    """Колишній нащадок: жодного успадкування; колишній «батько» — приватне поле _renderer."""
+    """Експорт звіту продажів: формат визначає впроваджений TableRenderer (CSV, ...)."""
 
     def __init__(self, renderer: TableRenderer) -> None:
         self._renderer = renderer

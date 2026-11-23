@@ -1,8 +1,7 @@
-"""Reporting: рендеринг таблиць (колишні BaseReportExporter + CsvReportExporter).
+"""Reporting: рендеринг таблиць.
 
-ЛР8, завдання 3 (PASS): ієрархію успадкування розібрано. Батьківська логіка
-перетворена на звичайний клас-помічник без `extends` (DIT = 1), який ін'єктується
-в експортер через конструктор і отримує делеговані виклики.
+TableRenderer — контракт помічника (PEP 544), CsvTableRenderer — CSV-реалізація без
+успадкування (DIT = 1). Впроваджується в SalesReportExporter через конструктор (ADR-0002).
 """
 from __future__ import annotations
 

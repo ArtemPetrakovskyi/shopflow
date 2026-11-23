@@ -1,4 +1,4 @@
-"""ЛР №8 — запуск «в один клік» (Run 'main' у PyCharm).
+"""Конвеєр аудиту ООП-дизайну «в один клік» (Run 'main' у PyCharm). Порядок запуску: docs/isd.md.
 
 Що відбувається:
   1. піднімається сервер метрик із SonarQube-сумісним Web API на http://localhost:9000
@@ -9,7 +9,7 @@
      зберігає сирі JSON у reports/json/latest/ і друкує зведені таблиці та вердикт;
   5. відкривається дашборд (Overview, Coupling Matrix, Classes, Inheritance, Activity).
 
-Параметри:  --no-browser  --no-serve  --no-tests  --label PASS  --snapshot NAME  --port 9000
+Параметри:  --no-browser  --no-serve  --no-tests  --strict (CI)  --label PASS  --snapshot NAME  --port 9000
 """
 from __future__ import annotations
 
@@ -49,13 +49,14 @@ def restore_history(api: SonarApi, project: str) -> int:
 
 def main() -> None:
     force_utf8_stdout()
-    parser = argparse.ArgumentParser(description="Lab 8: CK & MOOD audit pipeline")
+    parser = argparse.ArgumentParser(description="ShopFlow OO-design audit pipeline (CK & MOOD)")
     parser.add_argument("--port", type=int, default=9000)
     parser.add_argument("--label", help="BASELINE | FAIL | PASS (default: from git commit message)")
     parser.add_argument("--snapshot", help="archive results into reports/json/<NAME> and reports/analyses")
     parser.add_argument("--no-serve", action="store_true", help="exit after the report instead of serving")
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--no-tests", action="store_true")
+    parser.add_argument("--strict", action="store_true", help="exit code 1 if the Quality Gate fails (CI)")
     args = parser.parse_args()
 
     props = read_properties(ROOT / "sonar-project.properties")
@@ -101,6 +102,9 @@ def main() -> None:
     print(f"[main] Raw JSON responses saved to: {out_dir.relative_to(ROOT)}")
     print(f"[main] Dashboard:       {dashboard}")
     print(f"[main] Coupling Matrix: {base}/matrix?id={project}")
+    if args.strict and result["qualityGateStatus"] != "OK":
+        print("[main] Quality Gate FAILED -> exit code 1 (--strict)")
+        raise SystemExit(1)
     if args.no_serve or own_server is None:
         return
     if not args.no_browser:

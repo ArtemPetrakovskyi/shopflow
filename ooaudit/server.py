@@ -9,7 +9,7 @@
   GET  /api/projects/search
   GET  /api/metrics/search
   GET  /api/measures/component?component=&metricKeys=[&additionalFields=metrics,period]
-  GET  /api/measures/component_tree?component=&metricKeys=&qualifiers=FIL,CLA[&s=metric&metricSort=&asc=]
+  GET  /api/measures/component_tree?component=&metricKeys=&qualifiers=DIR,FIL,CLA[&s=metric&metricSort=&asc=]
   GET  /api/measures/search_history?component=&metrics=
   GET  /api/qualitygates/project_status?projectKey=|analysisId=
   GET  /api/project_analyses/search?project=
@@ -17,6 +17,7 @@
   GET  /api/ooaudit/dsm?project=          — матриця зв'язності (Coupling Matrix)
   GET  /api/ooaudit/analysis?id=          — повний збережений аналіз (для архіву в git)
   POST /api/ooaudit/restore               — імпорт архівних аналізів
+Повний контракт (параметри, відповіді, помилки, автентифікація): docs/sdd.md, розділ «API-контракти».
 """
 from __future__ import annotations
 

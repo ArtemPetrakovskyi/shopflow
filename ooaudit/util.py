@@ -22,6 +22,11 @@ def read_properties(path: Path) -> Dict[str, str]:
             continue
         key, value = line.split("=", 1)
         props[key.strip()] = value.strip()
+    # стандартні змінні sonar-scanner мають пріоритет над файлом (CI: значення з GitHub Secrets)
+    if os.environ.get("SONAR_HOST_URL"):
+        props["sonar.host.url"] = os.environ["SONAR_HOST_URL"]
+    if os.environ.get("SONAR_TOKEN"):
+        props["sonar.token"] = os.environ["SONAR_TOKEN"]
     return props
 
 

@@ -1,4 +1,4 @@
-"""Завдання 1: програмний видобуток CK & MOOD метрик через Web API і парсинг JSON у таблиці.
+"""Програмний видобуток CK & MOOD метрик через Web API і парсинг JSON у таблиці.
 
     python fetch_metrics.py                  -> reports/json/latest/*.json
     python fetch_metrics.py --snapshot 01_baseline

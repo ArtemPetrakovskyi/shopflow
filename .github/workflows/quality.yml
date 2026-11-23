@@ -1,0 +1,24 @@
+# CI/CD конвеєр ShopFlow: опис стадій, тригерів і Quality Gates — docs/isd.md, розділ «CI/CD».
+name: quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}   # порожній -> демо-токен із sonar-project.properties
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0            # повна історія потрібна для git-метрик документації
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+      - name: OO Quality Gate (CK / MOOD)
+        run: python main.py --no-serve --no-browser --strict --label CI
+      - name: Documentation gate
+        run: python tools/doc_audit.py

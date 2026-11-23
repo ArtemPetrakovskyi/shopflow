@@ -87,8 +87,8 @@ def dangling_references(registry: dict) -> list[str]:
     """Documentation Decay: живий документ згадує клас, якого в коді вже немає."""
     known, issues = code_classes(), []
     for art in registry["artifacts"]:
-        if art["verdict"] not in LIVING_VERDICTS or art["kind"] != "product":
-            continue
+        if art["verdict"] not in LIVING_VERDICTS or art["kind"] != "product" or art.get("history"):
+            continue                                # ADR legitimately describes the system at decision time
         for p in existing(art["paths"]):
             files = [ROOT / p] if "*" not in p else list(ROOT.glob(p))
             for f in files:
@@ -110,18 +110,19 @@ def structural_checks() -> list[tuple[str, bool, str]]:
     checks.append(("SDD існує (docs/sdd.md)", sdd.exists(), ""))
     checks.append(("ISD існує (docs/isd.md)", isd.exists(), ""))
     adrs = sorted((ROOT / "docs" / "architecture" / "adr").glob("*.md")) if (ROOT / "docs" / "architecture" / "adr").exists() else []
-    checks.append(("ADR ≥ 2 (docs/architecture/adr)", len(adrs) >= 2, f"{len(adrs)} шт."))
+    checks.append(("ADR ≥ 2 (docs/architecture/adr)", len(adrs) >= 2, f"ADR: {len(adrs)}"))
     if sdd.exists():
         text = sdd.read_text(encoding="utf-8")
         modules = sorted({p.name for p in list((ROOT / "src" / "shopflow").rglob("*.py")) + list((ROOT / "ooaudit").glob("*.py"))
                           if p.name != "__init__.py"} | {"main.py", "metric_server.py", "sonar_scanner.py", "fetch_metrics.py"})
         missing = [m for m in modules if m not in text]
-        checks.append(("SDD описує всі модулі", not missing, ", ".join(missing) or f"{len(modules)} модулів"))
+        checks.append(("SDD посилається на ISD", "isd.md" in text, ""))
+        checks.append(("SDD описує всі модулі", not missing, ", ".join(missing) or f"модулів: {len(modules)}"))
         server = (ROOT / "ooaudit" / "server.py").read_text(encoding="utf-8")
         handlers = re.findall(r"def api_(get|post)_(\w+)\(", server)
         documented = {(v.lower(), r[5:].replace("/", "_")) for v, r in re.findall(r"`(GET|POST) (/api/[\w/]+)", text)}
         undocumented = [f"{v.upper()} {h}" for v, h in handlers if (v, h) not in documented]
-        checks.append(("SDD описує всі HTTP-маршрути", not undocumented, ", ".join(undocumented) or f"{len(handlers)} маршрутів"))
+        checks.append(("SDD описує всі HTTP-маршрути", not undocumented, ", ".join(undocumented) or f"маршрутів: {len(handlers)}"))
     if isd.exists():
         text = isd.read_text(encoding="utf-8")
         env = set()
@@ -129,7 +130,7 @@ def structural_checks() -> list[tuple[str, bool, str]]:
             env |= set(re.findall(r"(?:os\.environ\.get|os\.getenv)\(\s*[\"'](\w+)", f.read_text(encoding="utf-8")))
             env |= set(re.findall(r"os\.environ\[\s*[\"'](\w+)", f.read_text(encoding="utf-8")))
         missing = sorted(v for v in env if v not in text)
-        checks.append(("ISD описує всі змінні середовища", not missing, ", ".join(missing) or f"{len(env)} змінних"))
+        checks.append(("ISD описує всі змінні середовища", not missing, ", ".join(missing) or f"змінних: {len(env)}"))
         missing_r = sorted(v for v in env if v not in readme)
         checks.append(("README описує змінні запуску", not missing_r, ", ".join(missing_r) or "ok"))
     return checks
@@ -137,6 +138,8 @@ def structural_checks() -> list[tuple[str, bool, str]]:
 
 def maintenance_checks(registry: dict, today: date) -> list[tuple[str, bool, str]]:
     path = ROOT / "docs" / "maintenance.md"
+    if not any(a.get("regime") for a in registry["artifacts"]):
+        return []                                   # регламент ще не запроваджено (Завдання 3)
     if not path.exists():
         return [("Регламент docs/maintenance.md існує", False, "")]
     rows = {}
@@ -147,7 +150,7 @@ def maintenance_checks(registry: dict, today: date) -> list[tuple[str, bool, str
     living = [a for a in registry["artifacts"] if a["verdict"] in LIVING_VERDICTS and a.get("regime")]
     missing = [a["name"] for a in living if a["name"] not in rows]
     overdue = [n for n, (_o, cycle, last) in rows.items() if cycle and (today - last).days > cycle]
-    return [("Регламент docs/maintenance.md існує", True, f"{len(rows)} документів"),
+    return [("Регламент docs/maintenance.md існує", True, f"документів: {len(rows)}"),
             ("Кожен документ паспорта має власника і цикл", not missing, ", ".join(missing) or "ok"),
             ("Немає прострочених переглядів", not overdue, ", ".join(overdue) or "ok")]
 
@@ -168,7 +171,7 @@ def audience_checks(registry: dict) -> list[tuple[str, bool, str]]:
     out = []
     for aud in registry.get("audience_matrix", []):
         gaps = [q["q"] for q in aud["questions"] if not answered(q.get("doc"))]
-        out.append((f"Аудиторія «{aud['audience']}» покрита", not gaps, "; ".join(gaps) or f"{len(aud['questions'])} питань"))
+        out.append((f"Аудиторія «{aud['audience']}» покрита", not gaps, "; ".join(gaps) or f"питань: {len(aud['questions'])}"))
     return out
 
 

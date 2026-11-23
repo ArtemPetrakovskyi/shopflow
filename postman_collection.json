@@ -1,6 +1,7 @@
 {
   "info": {
-    "name": "Lab8 - CK & MOOD Web API",
+    "name": "[DEPRECATED] Lab8 - CK & MOOD Web API",
+    "description": "DEPRECATED since 2026-11-23: Dead Documentation (no consumer, duplicates curl_requests.ps1). Kept only to reproduce Lab 8. Do not update; the API contract lives in docs/sdd.md#API-контракти.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

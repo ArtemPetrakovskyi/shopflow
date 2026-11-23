@@ -1,94 +1,114 @@
-# ЛР №8 — ООП-аудит системного дизайну (CK & MOOD), декомпозиція God Object, Inheritance Hell → Composition
+# ShopFlow + ooaudit
 
-Об'єкт дослідження — **ShopFlow** (сервіс обробки замовлень, `src/shopflow`).
-Інструментарій — **ooaudit**: AST-аналізатор + сервер із **SonarQube-сумісним Web API** на `http://localhost:9000`
-(ті самі ендпоінти й формат JSON: `api/measures/component`, `api/measures/component_tree`,
-`api/qualitygates/project_status`, `api/project_analyses/search`, `api/ce/submit` …).
+Сервіс обробки замовлень **ShopFlow** разом із платформою **ooaudit**, яка на кожну зміну вимірює якість
+ООП-дизайну (CK, MOOD, Лоренц–Кід) і не пропускає зміни, що погіршують зв'язність.
+Python 3.9+, лише стандартна бібліотека: **без Docker і без `pip install`**.
 
-> Чому не «справжній» SonarQube у Docker: SonarQube не рахує CK-метрики CBO / RFC / LCOM / DIT
-> (відповідь SonarSource: «SonarQube doesn't calculate these metrics»), а `class_complexity`
-> видалено з сервера. Тому метрики рахує локальний сервер з тим самим контрактом Web API —
-> усі curl/Postman-запити з методички працюють без змін. **Docker не потрібен, pip install не потрібен.**
+## Призначення
 
-## Запуск у PyCharm (без заморочок)
+**Що робить система.** ShopFlow приймає замовлення інтернет-магазину електроніки: рахує ціну (валюта, промокод,
+ПДВ країни, доставка), перевіряє і резервує склад, проводить оплату з антифрод-перевіркою, робить повернення,
+надсилає клієнту e-mail з рахунком і SMS, формує CSV-звіт продажів.
+ooaudit — «рентген» коду ShopFlow: SonarQube-сумісний сервер метрик, дашборд і Quality Gate, який зупиняє зміну,
+якщо зв'язність (CBO), згуртованість (LCOM\*) або глибина успадкування (DIT) виходять за пороги.
 
-1. `File → Open…` → тека `shopflow-lab8`. Якщо PyCharm попросить інтерпретатор — оберіть будь-який **Python 3.9+**
-   (жодних залежностей ставити не треба, лише стандартна бібліотека).
-2. У списку конфігурацій (праворуч угорі) вже є готові **Run Configurations** (тека `.run/`):
+**Для кого.** Команда розробки (розробники, QA, DevOps) — щоб безпечно змінювати код; власник продукту / приймальна
+сторона — щоб бачити на дашборді, що система лишається підтримуваною (Quality Gate *Passed*, тренд метрик).
+
+## Швидкий старт
+
+Потрібно: Python 3.9+ і Git (або розпакований архів проєкту).
+
+```powershell
+git clone <repo-url> shopflow-lab8
+cd shopflow-lab8
+python main.py
+```
+
+За ~1 с піднімається сервер метрик, відновлюється історія аналізів, виконується скан із тестами,
+друкуються таблиці CK / MOOD і відкривається дашборд <http://localhost:9000/dashboard?id=shopflow-lab8>
+(очікуваний результат — `Quality Gate: PASSED`). Порт зайнятий → `python main.py --port 9100`. Зупинка — `Ctrl+C`.
+
+**PyCharm:** `File → Open…` → тека проєкту → будь-який інтерпретатор Python 3.9+ → готові конфігурації з `.run/`:
 
 | Конфігурація | Що робить |
 |---|---|
-| **1. Lab8 - full audit (main.py)** | Усе в один клік: сервер :9000 → імпорт історії Baseline/FAIL/PASS → сканер → REST-запити → таблиці CK/MOOD → відкриває дашборд |
-| 2. Metric server (localhost-9000) | Лише сервер (аналог `docker run sonarqube`) |
-| 3. sonar-scanner | Аналог `sonar-scanner`: AST-зріз + unit-тести → `POST /api/ce/submit` |
-| 4. Fetch metrics via Web API | Завдання 1: GET-запити, збереження сирого JSON у `reports/json/latest/`, парсинг у таблиці |
-| 5. Unit tests | Тести (unittest) |
-| 6. ShopFlow demo | Демо-прогін самого застосунку |
+| **1. Lab8 - full audit (main.py)** | усе в один клік: сервер → історія → скан → REST-звіт → дашборд |
+| 2. Metric server (localhost-9000) | лише сервер метрик |
+| 3. sonar-scanner | AST-зріз + unit-тести → `POST /api/ce/submit` |
+| 4. Fetch metrics via Web API | GET-запити, сирий JSON у `reports/json/latest/`, таблиці |
+| 5. Unit tests | unittest |
+| 6. ShopFlow demo | демо-прогін застосунку (`python -m shopflow`) |
+| 7. Documentation audit | перевірка актуальності документації (`tools/doc_audit.py`) |
 
-Без PyCharm: `python main.py` (з кореня проєкту). Зупинка сервера — `Ctrl+C` / кнопка Stop.
+## Онбординг
 
-Дашборд: <http://localhost:9000/dashboard?id=shopflow-lab8> — вкладки *Overview* (Quality Gate),
-*Coupling Matrix* (матриця зв'язності + граф), *Classes (CK)*, *Inheritance (Lorenz-Kidd)*, *Activity* (історія станів).
-У списку *View analysis* можна відкрити будь-який стан: BASELINE / FAIL / PASS.
+Шлях нового учасника команди (≈ 1 година):
 
-## Ручний режим (як у методичці)
+1. **Запустити** «Швидкий старт» і відкрити вкладки дашборда *Overview* і *Coupling Matrix* (10 хв).
+2. **Зрозуміти будову** — [SDD](docs/sdd.md): контейнерна діаграма C4, знайти свій модуль у таблиці компонентів,
+   переглянути API-контракти (15 хв).
+3. **Зрозуміти рішення** — [ADR-0001](docs/architecture/adr/0001-local-sonarqube-compatible-metric-server.md)
+   (чому без Docker) і [ADR-0002](docs/architecture/adr/0002-protocol-contracts-and-constructor-di.md)
+   (чому `Protocol` + DI і композиція) (10 хв).
+4. **Зрозуміти середовища** — [ISD](docs/isd.md): змінні, порядок запуску, CI/CD, відновлення (10 хв).
+5. **Перша зміна**: тест → код → `python main.py --no-serve --no-browser --strict` → оновити документацію,
+   яку зачіпає зміна → `python tools/doc_audit.py` = PASS → коміт.
+
+## Тести
+
+| Перевірка | Команда | Умова успіху |
+|---|---|---|
+| Unit-тести (14, поведінкові через фасад `shopflow.bootstrap`) | `python -m unittest discover -s tests -t . -v` | 0 failures / errors |
+| Quality Gate ООП-дизайну | `python main.py --no-serve --no-browser --strict` | CBO ≤ 8, LCOM\* ≤ 0.2, DIT ≤ 2, NMO = 0 на New Code; тести зелені |
+| Documentation gate | `python tools/doc_audit.py` | `DOCUMENTATION GATE: PASS` |
+
+Усі три запускаються в CI на кожен push і pull request: `.github/workflows/quality.yml` (деталі — [ISD §6](docs/isd.md)).
+
+## Конфігурація
+
+Параметри аналізу — `sonar-project.properties`. Змінні середовища (як у `sonar-scanner`) мають пріоритет над файлом:
+
+| Змінна | Призначення |
+|---|---|
+| `SONAR_HOST_URL` | адреса сервера метрик для `sonar_scanner.py` і `fetch_metrics.py` |
+| `SONAR_TOKEN` | токен Web API (секрет; у CI — з GitHub Secrets) |
+
+## Ручний режим (Web API)
 
 ```powershell
 python metric_server.py                 # термінал 1
 python sonar_scanner.py                 # термінал 2
-curl.exe -s -u squ_lab8_7d3f9a2c41e85b06f1c4a9e2d7b30c58: "http://localhost:9000/api/measures/component?component=shopflow-lab8:src/shopflow/domain/checkout_service.py&metricKeys=class_complexity,coupling_between_objects,lcom4,cohesion_in_methods"
+curl.exe -s -u <token>: "http://localhost:9000/api/qualitygates/project_status?projectKey=shopflow-lab8"
 python fetch_metrics.py
 ```
-Більше прикладів: `curl_requests.ps1` (PowerShell: curl.exe та Invoke-RestMethod), `api-requests.http`
-(HTTP-клієнт PyCharm), `postman_collection.json` (імпорт у Postman).
 
-## Метрики (ключі Web API)
+`<token>` — значення `sonar.token` із `sonar-project.properties` (локальний демо-токен) або `SONAR_TOKEN`.
+Готові приклади — `curl_requests.ps1`. Повний перелік маршрутів — [SDD, «API-контракти»](docs/sdd.md).
+`postman_collection.json` — **deprecated** (не оновлюється, лишений для відтворення ранніх станів).
 
-| Ключ | Метрика | Примітка |
+## Документація
+
+| Документ | Для кого | Відповідає на питання |
 |---|---|---|
-| `complexity`, `class_complexity`, `wmc` | McCabe, складність/клас, CK **WMC** | для файлу/проєкту `wmc` = max по класах |
-| `coupling_between_objects` | CK **CBO** = \|Ca ∪ Ce\| | + `afferent_couplings`, `efferent_couplings`, `instability` |
-| `cohesion_in_methods` | **LCOM\*** Henderson-Sellers (0 — ідеал, ~1 — брак згуртованості) | конструктор і dunder-методи не враховуються |
-| `lcom4` | LCOM4 Hitz–Montazeri (1 — ідеал) | для інтерфейсів не інтерпретується |
-| `rfc`, `dit`, `noc` | CK **RFC**, **DIT**, **NOC** | реалізація Protocol/ABC-контракту не збільшує DIT (як `implements`) |
-| `pim`, `nmo`, `nma`, `nmi`, `six` | Лоренц–Кід | NMO — перевизначення *конкретних* методів предків |
-| `mhf`, `ahf`, `mif`, `aif`, `pof`, `cof` | MOOD (Абреу), % | лише для компонента-проєкту |
-| `new_*`, `alert_status` | New Code відносно останнього BASELINE, Quality Gate | gate «Lab8 OO Design Way» |
-
-Quality Gate: CBO ≤ 8, LCOM\* ≤ 0.2, DIT ≤ 2, NMO = 0 (на новому коді; BASELINE — повний аудит), 0 помилок тестів.
-
-## Історія Git (стани)
-
-```
-* docs(audit): ...
-*   Merge branch 'audit/inheritance'
-|\
-| * refactor(audit): replace inheritance with composition pattern, PASS
-| * arch(audit): capture inheritance fragility crash, FAIL
-| * arch(audit): baseline captured - inheritance hierarchy DIT=3, PIM=21, BASELINE
-|/
-*   Merge branch 'audit/god-object'
-|\
-| * refactor(audit): eliminate god object via interface decomposition, PASS
-| * arch(audit): capture god object coupling failure, FAIL
-|/
-* arch(audit): baseline captured - CK & MOOD snapshot via SonarQube Web API, BASELINE
-* feat(shopflow): order processing service - semester project state before Lab 8
-```
-Будь-який стан можна відкрити: PyCharm → *Git → Log* → ПКМ на коміті → *Checkout Revision*, і знову запустити `main.py`.
-
-## Артефакти
-
-* `reports/json/<стан>/*.json` — сирі JSON-відповіді Web API для кожного стану (Завдання 1–3);
-* `reports/analyses/*.json` — повні знімки аналізів (з них `main.py` відновлює історію на «чистому» сервері);
-* `reports/logs/*_unittest.log` — протоколи краш-тестів (FAIL/PASS).
+| `README.md` | новачок, бізнес, усі | що це, як запустити, з чого почати |
+| [docs/sdd.md](docs/sdd.md) | розробники, QA | як система влаштована: контейнери, компоненти, дані, API |
+| [docs/isd.md](docs/isd.md) | DevOps | де і як працює: середовища, змінні, CI/CD, моніторинг, RTO/RPO |
+| [docs/architecture/adr/](docs/architecture/adr/) | розробники, архітектор | чому прийнято ключові рішення |
+| [docs/audience_matrix.md](docs/audience_matrix.md) | власник документації | чи має кожна аудиторія відповіді |
+| [docs/doc_registry.json](docs/doc_registry.json), [docs/audit/](docs/audit/) | власник документації | реєстр документів і результати аудиту |
 
 ## Структура
 
 ```
-src/shopflow/domain/       checkout_service.py, pricing_service.py, inventory_service.py,
-                           payment_service.py, notification_service.py, contracts.py (Protocol-контракти)
-src/shopflow/reporting/    sales_report.py (SalesReportExporter + SalesLedger), table_renderer.py
-src/shopflow/infrastructure, services, dto, utils
-ooaudit/                   analysis.py (CK/MOOD/LK/DSM), server.py (Web API), dashboard.py, scanner.py, client.py
+src/shopflow/      domain/ (сервіси + contracts.py), dto/, infrastructure/, services/, reporting/, utils/, bootstrap.py
+ooaudit/           analysis.py, scanner.py, store.py, server.py, dashboard.py, client.py, util.py
+tests/             поведінкові тести фасаду
+tools/doc_audit.py аудит документації (Documentation as Code)
+docs/              SDD, ISD, ADR, матриця аудиторій, реєстр і аудит документації
+reports/           архів аналізів і сирих відповідей Web API (історичні знімки станів)
 ```
+
+## Власник
+
+Код і документація: **Artem Petrakovskyi** (Documentation Governance Manager).
