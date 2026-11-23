@@ -14,6 +14,16 @@ tags: [developer]
 
 ## [Unreleased]
 
+### Added
+
+- Конвеєр документації `.github/workflows/docs.yml`: markdownlint → Spectral → аудит `review_date` → doc_audit →
+  `mkdocs build --strict` → contract-тест Schemathesis → деплой на GitHub Pages; щотижневий прогін за розкладом.
+- Чек-лист «docs-or-don't-merge» у CONTRIBUTING, таблиця Definition of Done у README.
+
+### Changed
+
+- Documentation gate (`doc_audit.py`) перенесено з конвеєра `quality` в `docs`.
+
 ## [1.5.1] — 2026-11-23
 
 ### Fixed

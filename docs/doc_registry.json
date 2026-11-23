@@ -623,6 +623,28 @@
    ],
    "verdict": "update",
    "regime": true
+  },
+  {
+   "name": ".github/workflows/docs.yml (конвеєр документації)",
+   "paths": [
+    ".github/workflows/docs.yml"
+   ],
+   "kind": "product",
+   "category": "operational",
+   "audiences": [
+    "DevOps",
+    "усі автори змін"
+   ],
+   "gaps": [],
+   "owner": "Artem Petrakovskyi",
+   "covers": [],
+   "consumers": [
+    "GitHub Actions",
+    "GitHub Pages"
+   ],
+   "verdict": "update",
+   "regime": true,
+   "review_date": "2027-02-21"
   }
  ],
  "audience_matrix": [

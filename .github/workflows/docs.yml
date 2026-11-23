@@ -1,0 +1,106 @@
+# Конвеєр документації: «не збирається — не їде». Дефект документації (мертве посилання, сторінка поза nav,
+# зламана розмітка, дефект контракту API, розбіжність контракту з кодом) зупиняє доставку сайту так само,
+# як червоний тест зупиняє реліз коду. Стадії й gates описано в docs/architecture/isd.md, §6.
+name: docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:                       # PR: перевірки без деплою
+  schedule:
+    - cron: "17 6 * * 1"              # щопонеділка: безперервний аудит review_date навіть без нових комітів
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:                          # один деплой Pages за раз, без скасування вже запущеного
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Lint + strict build
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Checkout: повна історія — для дат останнього редагування (git-revision-date-localized) і doc_audit
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 2. Python + MkDocs Material із плагінами (версії зафіксовано в requirements-docs.txt)
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-docs.txt
+      - name: Install MkDocs Material and plugins
+        run: pip install -r requirements-docs.txt
+
+      # 3. Node — для лінтерів markdownlint і Spectral
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 4. Стиль Markdown (.markdownlint-cli2.yaml)
+      - name: Markdown style (markdownlint)
+        run: npx --yes markdownlint-cli2@0.24.2
+
+      # 5. Якість контракту API (.spectral.yaml): навіть попередження зупиняють збірку
+      - name: API contract lint (Spectral)
+        run: npx --yes @stoplight/spectral-cli@6.17.1 lint docs/api/openapi.yaml --fail-severity=warn
+
+      # 6. Безперервний аудит актуальності: перелік прострочених review_date (анотації в Summary),
+      #    зламаний паспорт front matter = помилка
+      - name: Review dates audit (front matter review_date)
+        run: python tools/review_audit.py --github
+
+      # 7. Паспорт проти коду: модулі, маршрути, змінні середовища, мертві шляхи docs/
+      - name: Passport vs code (doc_audit)
+        run: python tools/doc_audit.py
+
+      # 8. Strict-збірка: будь-яке попередження MkDocs -> Exit Code 1
+      - name: Strict build (mkdocs build --strict)
+        run: mkdocs build --strict
+
+      - name: Upload site artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  contract:
+    name: Contract test (Schemathesis vs live API)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Schemathesis
+        run: pip install "schemathesis==4.34.0"
+      # Сервер метрик (stdlib) + один аналіз, щоб маршрути мали дані
+      - name: Start metric server and submit an analysis
+        run: |
+          python metric_server.py --port 9000 > server.log 2>&1 &
+          for i in $(seq 1 50); do curl -sf http://localhost:9000/api/system/status && break; sleep 0.2; done
+          python sonar_scanner.py --no-tests -Dsonar.analysis.label=CI
+      - name: Contract test (0 failures)
+        run: |
+          TOKEN=$(grep '^sonar.token=' sonar-project.properties | cut -d= -f2)
+          schemathesis run docs/api/openapi.yaml --url http://localhost:9000 --auth "$TOKEN:" --checks all --max-examples 60
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: [build, contract]          # дефект документації або контракту -> деплою немає
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

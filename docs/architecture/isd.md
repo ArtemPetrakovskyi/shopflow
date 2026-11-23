@@ -12,10 +12,10 @@ tags: [ops, architecture]
 
 | Поле | Значення |
 |---|---|
-| Версія | 1.2 (OOAUDIT_CORS_ORIGINS для Swagger UI) |
+| Версія | 1.3 (конвеєр документації, сайт на GitHub Pages) |
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
-| Звірено з кодом | 2026-11-23 (ЛР11: API 1.5.1 — розгортання не змінилося) |
+| Звірено з кодом | 2026-11-23 (ЛР11: конвеєр документації docs.yml, GitHub Pages) |
 | Регламент | [Супровід документації](../developer/documentation-maintenance.md) · review_date у front matter |
 | Аудиторія | DevOps, розробники, QA |
 | Пов'язані документи | [SDD — внутрішня будова](sdd.md) · [ADR-0001](adr/0001-local-sonarqube-compatible-metric-server.md) · [Головна](../index.md) |
@@ -126,17 +126,24 @@ python main.py --label PASS          # сервер + історія + скан 
 
 ## 6. CI/CD
 
-Конвеєр як код: `.github/workflows/quality.yml`, job `quality`.
+Два конвеєри як код. **`quality.yml`** — якість коду; **`docs.yml`** — конвеєр документації за правилом
+«не збирається — не їде» ([ADR-0005](adr/0005-mkdocs-material-github-pages.md)).
 
-| Стадія | Тригер | Команда | Gate (умова провалу) |
+| Конвеєр / стадія | Тригер | Команда | Gate (умова провалу) |
 |---|---|---|---|
-| Checkout | `push` у `main`, будь-який `pull_request` | `actions/checkout@v4` з `fetch-depth: 0` (потрібна повна історія для git-метрик) | — |
-| Unit tests | ↑ | `python -m unittest discover -s tests -t . -v` | хоча б один failure / error |
-| OO Quality Gate | ↑ | `python main.py --no-serve --no-browser --strict --label CI` | gate `ERROR` (CBO > 8, LCOM\* > 0.2, DIT > 2, NMO > 0 на New Code або впали тести) → exit 1 |
-| Documentation gate | ↑ | `python tools/doc_audit.py` | `DOCUMENTATION GATE: FAIL` → exit 1 |
+| `quality` · Unit tests | `push` у `main`, `pull_request` | `python -m unittest discover -s tests -t . -v` | хоча б один failure / error |
+| `quality` · OO Quality Gate | ↑ | `python main.py --no-serve --no-browser --strict --label CI` | gate `ERROR` (CBO > 8, LCOM\* > 0.2, DIT > 2, NMO > 0 на New Code) → exit 1 |
+| `docs` · build · markdownlint | `push` у `main`, `pull_request`, щопонеділка 06:17 UTC, вручну | `npx markdownlint-cli2` | будь-яке порушення `.markdownlint-cli2.yaml` |
+| `docs` · build · Spectral | ↑ | `spectral lint docs/api/openapi.yaml --fail-severity=warn` | будь-яка помилка чи попередження контракту |
+| `docs` · build · Review dates audit | ↑ | `python tools/review_audit.py --github` | зламаний паспорт front matter (прострочені `review_date` — анотації) |
+| `docs` · build · doc_audit | ↑ | `python tools/doc_audit.py` | `DOCUMENTATION GATE: FAIL` |
+| `docs` · build · strict build | ↑ | `mkdocs build --strict` | будь-яке попередження (мертве посилання, сторінка поза nav, зламана розмітка) → Exit Code 1 |
+| `docs` · contract | ↑ | сервер + `schemathesis run docs/api/openapi.yaml …` | хоча б одна розбіжність контракту і коду |
+| `docs` · deploy | лише `main` (не PR) | `actions/deploy-pages@v4` | не запускається, якщо впали `build` або `contract` |
 
-CD: автоматичного деплою немає. Реліз — анотований тег `v*` на зеленому коміті `main`; розгортання — кроки 5.2.
-Рекомендована branch protection: обов'язковий статус `quality` для злиття PR.
+CD документації: сайт <https://artempetrakovskyi.github.io/shopflow/> публікується з артефакту збірки на кожен зелений
+коміт `main` (середовище `github-pages`). Реліз коду — анотований тег `v*`; знімок документації — тег `docs-vX.Y`.
+Рекомендована branch protection: обов'язкові статуси `quality` і `docs` та рев'ю власника з `.github/CODEOWNERS`.
 
 ## 7. Моніторинг
 
@@ -147,8 +154,8 @@ CD: автоматичного деплою немає. Реліз — анот�
 | Ризик-рейтинг | `GET /api/ooaudit/hotspots?project=shopflow-lab8`, вкладка *Hotspots* | немає класів `HIGH` |
 | Тренд метрик | `GET /api/measures/search_history`, вкладка *Activity* | CBO / LCOM\* не зростають |
 | Журнали | stdout сервера (HTTP-лог), лог сканера `HH:MM:SS.mmm INFO …`, протокол unittest в аналізі | без `ERROR` |
-| Конвеєр | статус job `quality` у GitHub Actions | зелений |
-| Актуальність документації | `python tools/doc_audit.py` (у CI на кожен push) | `PASS` |
+| Конвеєри | статуси `quality` і `docs` у GitHub Actions, бейджі в README | зелені |
+| Актуальність документації | `docs` · Review dates audit (щопонеділка і на кожен push), `doc_audit.py` | прострочених `review_date` немає, `PASS` |
 
 ## 8. Резервне копіювання, RTO / RPO
 

@@ -49,5 +49,21 @@ MkDocs Material у CI і публікується на GitHub Pages).
 | 3 · API Docs | як інтегруватися? | [API](https://artempetrakovskyi.github.io/shopflow/api/) — `docs/api/` |
 | 4 · Architecture Docs | чому система влаштована саме так? | [Архітектура](https://artempetrakovskyi.github.io/shopflow/architecture/) — SDD, ISD, ADR |
 
+## Definition of Done документації
+
+Pull request, що змінює публічну поведінку, не зливається без оновлених `docs/`, `docs/api/openapi.yaml` і
+`docs/changelog.md` (чек-лист «docs-or-don't-merge» — у
+[CONTRIBUTING](https://artempetrakovskyi.github.io/shopflow/developer/CONTRIBUTING/)). Конвеєр
+`.github/workflows/docs.yml` перевіряє:
+
+| Що перевіряється | Інструмент | Умова проходження |
+|---|---|---|
+| Контракти API | Spectral (`.spectral.yaml`) | 0 errors, 0 warnings |
+| Відповідність контракту коду | Schemathesis проти запущеного сервера | 0 failures |
+| Розмітка | markdownlint-cli2 (`.markdownlint-cli2.yaml`) | 0 помилок |
+| Посилання і навігація | `mkdocs build --strict` | 0 попереджень, інакше Exit Code 1 |
+| Актуальність | `review_date` у front matter (`tools/review_audit.py`) | перелік прострочених сторінок у кожному прогоні й щотижня |
+| Паспорт проти коду | `tools/doc_audit.py` | `DOCUMENTATION GATE: PASS` |
+
 Власник коду і документації — **Artem Petrakovskyi**. Звірено з кодом (`main.py`, швидкий старт): 2026-11-23.
 <!-- --8<-- [end:body] -->

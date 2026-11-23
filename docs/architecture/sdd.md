@@ -15,7 +15,7 @@ tags: [architecture]
 | Версія | 1.2 (OpenAPI-контракт, CORS для Swagger UI) |
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
-| Звірено з кодом | 2026-11-23 (ЛР11: API 1.5.1, contract-тест Schemathesis) |
+| Звірено з кодом | 2026-11-23 (ЛР11: API 1.5.1, конвеєр документації) |
 | Регламент | [Супровід документації](../developer/documentation-maintenance.md) · review_date у front matter |
 | Аудиторія | розробники, QA, архітектор |
 | Пов'язані документи | [ISD — інфраструктура і розгортання](isd.md) · [ADR-0001](adr/0001-local-sonarqube-compatible-metric-server.md) · [ADR-0002](adr/0002-protocol-contracts-and-constructor-di.md) · [Головна](../index.md) |
@@ -126,6 +126,8 @@ UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 | REST client | `client.py` | `SonarApi`: GET/POST, збереження сирого JSON, таблиці | HTTP → `server.py` | [§3.1](isd.md) (`SONAR_*`) |
 | Utilities | `util.py` | `.properties` + змінні `SONAR_*`, `OOAUDIT_PORT` / `OOAUDIT_DATA_DIR`, git-метадані, запуск unittest | усі точки входу, `scanner.py` | [§3.1](isd.md) |
 | Doc gate | `tools/doc_audit.py` | Documentation as Code: метрики актуальності документації, структурні перевірки | git CLI, `docs/doc_registry.json`, front matter документів | [§6](isd.md) (Documentation gate) |
+| Review audit | `tools/review_audit.py` | паспорти front matter: прострочені `review_date`, deprecated-сторінки | `docs/**/*.md`, `README.md` | [§6](isd.md) (Review dates audit) |
+| SDK smoke | `tools/sdk_smoke.py` | виклики через згенерований SDK проти запущеного сервера | `sdk-client` (OpenAPI Generator) | [§3.2](isd.md) |
 
 ## 4. Послідовність аналізу
 

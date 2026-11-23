@@ -20,5 +20,4 @@ jobs:
         run: python -m unittest discover -s tests -t . -v
       - name: OO Quality Gate (CK / MOOD)
         run: python main.py --no-serve --no-browser --strict --label CI
-      - name: Documentation gate
-        run: python tools/doc_audit.py
+      # Documentation gate (doc_audit) перенесено в конвеєр документації .github/workflows/docs.yml
