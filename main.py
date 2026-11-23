@@ -1,4 +1,4 @@
-"""Конвеєр аудиту ООП-дизайну «в один клік» (Run 'main' у PyCharm). Порядок запуску: docs/isd.md.
+"""Конвеєр аудиту ООП-дизайну «в один клік» (Run 'main' у PyCharm). Порядок запуску: docs/architecture/isd.md.
 
 Що відбувається:
   1. піднімається сервер метрик із SonarQube-сумісним Web API на http://localhost:9000 (OOAUDIT_PORT)

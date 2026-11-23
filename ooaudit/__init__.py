@@ -1,5 +1,5 @@
 """ooaudit — платформа контролю ООП-дизайну: AST-аналізатор CK / MOOD / Lorenz-Kidd метрик,
-сервер з SonarQube-сумісним Web API (порт :9000) та REST-клієнт. Архітектура: docs/sdd.md.
+сервер з SonarQube-сумісним Web API (порт :9000) та REST-клієнт. Архітектура: docs/architecture/sdd.md.
 
 Лише стандартна бібліотека Python (3.9+): без Docker, без pip install.
 """

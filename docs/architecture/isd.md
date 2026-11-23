@@ -80,7 +80,7 @@ flowchart LR
 | `python metric_server.py` | `--host 127.0.0.1`, `--port` (типово `OOAUDIT_PORT` або 9000), `--data` (типово `OOAUDIT_DATA_DIR` або `.metric-server`) |
 | `python sonar_scanner.py` | `-Dsonar.analysis.label=PASS`, `-Dsonar.host.url=…`, `--no-tests` |
 | `python fetch_metrics.py` | `--snapshot NAME` |
-| `python tools/doc_audit.py` | `--report docs/audit/doc_audit_report.md`, `--today YYYY-MM-DD` |
+| `python tools/doc_audit.py` | `--report reports/doc_audit_report.md`, `--today YYYY-MM-DD` |
 
 ## 4. Сховища даних
 

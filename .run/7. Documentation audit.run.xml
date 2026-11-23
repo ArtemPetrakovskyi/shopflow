@@ -12,7 +12,7 @@
     <option name="ADD_CONTENT_ROOTS" value="true" />
     <option name="ADD_SOURCE_ROOTS" value="true" />
     <option name="SCRIPT_NAME" value="$PROJECT_DIR$/tools/doc_audit.py" />
-    <option name="PARAMETERS" value="--report docs/audit/doc_audit_report.md" />
+    <option name="PARAMETERS" value="--report reports/doc_audit_report.md" />
     <option name="MODULE_MODE" value="false" />
     <method v="2" />
   </configuration>

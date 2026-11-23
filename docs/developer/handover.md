@@ -98,7 +98,7 @@ Single points of knowledge за компонентами (оцінка ризи�
 | `python main.py --no-serve --no-browser --strict` | `Server restored 6 archived analyses`, `Quality Gate: PASSED`, exit 0 |
 | `python tools/doc_audit.py` | `DOCUMENTATION GATE: PASS` (0 прапорців, 0 провалених перевірок) |
 | Повний цикл (тести + аудит + документаційний gate) | < 1 с |
-| Кожна аудиторія має відповіді | 5 / 5 (docs/audience_matrix.md) |
+| Кожна аудиторія має відповіді | 5 / 5 (docs/architecture/audience-matrix.md) |
 | Секрети в документації | відсутні |
 | Docker / `pip install` | не потрібні |
 

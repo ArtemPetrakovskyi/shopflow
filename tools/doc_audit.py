@@ -1,7 +1,7 @@
 """Аудит актуальності документації (Documentation Decay / Dead Documentation) на основі Git CLI.
 
     python tools/doc_audit.py                 -> таблиця метрик + перевірки + вердикт PASS/FAIL (код виходу 0/1)
-    python tools/doc_audit.py --report docs/audit/doc_audit_report.md
+    python tools/doc_audit.py --report reports/doc_audit_report.md
 
 Реєстр документів: docs/doc_registry.json. Метрики для кожного артефакта:
   * Last Updated Age  — git log -1 --format=%cs -- <файл>; > 90 днів підозрілий, > 180 — застарілий;
@@ -105,6 +105,21 @@ def dangling_references(registry: dict) -> list[str]:
     return issues
 
 
+def stale_doc_paths() -> list[str]:
+    """Decay після міграції: код, конфігурації й документи посилаються на шлях docs/..., якого вже немає."""
+    issues = []
+    files = [p for p in ROOT.rglob("*") if p.suffix in (".py", ".properties", ".ps1", ".yml", ".yaml", ".md")
+             and not any(part in (".git", "site", "sdk-client", "reports", "archive") for part in p.parts)]
+    for f in files:
+        if f.suffix == ".md" and ("/adr/" in f.as_posix() or "status: deprecated" in f.read_text(encoding="utf-8")[:400]):
+            continue                                # ADR і deprecated-сторінки — історичні записи
+        for ref in sorted(set(re.findall(r"\bdocs/[\w./-]*[\w/]", f.read_text(encoding="utf-8", errors="ignore")))):
+            target = ROOT / ref.rstrip("/")
+            if not target.exists() and not list(target.parent.glob(target.name + "*")):
+                issues.append(f"{f.relative_to(ROOT).as_posix()}: {ref}")
+    return issues
+
+
 def structural_checks() -> list[tuple[str, bool, str]]:
     checks = []
     sdd, isd = ROOT / "docs" / "architecture" / "sdd.md", ROOT / "docs" / "architecture" / "isd.md"
@@ -198,6 +213,8 @@ def main() -> int:
         rows.append((art, m, f))
 
     checks = structural_checks() + maintenance_checks(registry, today) + audience_checks(registry)
+    for issue in stale_doc_paths():
+        checks.append(("Посилання на неіснуючий шлях docs/ (Decay)", False, issue))
     for issue in dangling_references(registry):
         checks.append(("Мертве посилання (Decay)", False, issue))
     print("\nСтруктурні перевірки (Documentation as Code):")

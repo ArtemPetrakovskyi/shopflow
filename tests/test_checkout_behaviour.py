@@ -1,5 +1,5 @@
 """Поведінкові (контрактні) тести: працюють лише через фасад shopflow.bootstrap,
-тому не залежать від внутрішньої структури домену (див. docs/sdd.md, «API-контракти»)."""
+тому не залежать від внутрішньої структури домену (див. docs/architecture/sdd.md, «API-контракти»)."""
 import unittest
 from decimal import Decimal
 
