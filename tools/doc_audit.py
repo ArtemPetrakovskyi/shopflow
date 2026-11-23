@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs" / "doc_registry.json"
 LIVING_VERDICTS = {"update"}
+WARNING_FLAGS = ("SUSPICIOUS",)                      # > 90 днів — сигнал до перегляду; FAIL дає STALE і прострочений цикл
 CLASS_HINT = re.compile(r"\b([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)*(?:Service|Exporter|Processor|Repository|Renderer|Calculator|"
                         r"Converter|Gateway|Checker|Engine|Ledger|Detector|Store|Sender|Logger))\b")
 
@@ -185,13 +186,14 @@ def main() -> int:
     today = date.fromisoformat(args.today) if args.today else date.today()
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
 
-    rows, problems = [], []
+    rows, problems, warnings = [], [], []
     print(f"DOCUMENTATION CURRENCY AUDIT · {today} · HEAD {git('rev-parse', '--short', 'HEAD')}")
     print(f"{'Документ':<30}{'Оновлено':<12}{'Вік':>5}{'Doc':>5}{'Code':>6}{'Після':>7}{'Refs':>6}  Вердикт / прапорці")
     for art in registry["artifacts"]:
         m = metrics(art, today)
         f = flags(art, m)
-        problems += [f"{art['name']}: {x}" for x in f]
+        problems += [f"{art['name']}: {x}" for x in f if not x.startswith(WARNING_FLAGS)]
+        warnings += [x for x in f if x.startswith(WARNING_FLAGS)]
         age = "—" if m["age"] is None else f"{m['age']}д"
         print(f"{art['name'][:29]:<30}{m['last']:<12}{age:>5}{m['doc_commits']:>5}{m['code_commits']:>6}{m['after']:>7}"
               f"{m['refs']:>6}  {art['verdict']:<10} {' '.join(f) or 'OK'}")
@@ -205,8 +207,9 @@ def main() -> int:
         print(f"  [{'PASS' if ok else 'FAIL'}] {name}{' — ' + detail if detail else ''}")
     failed = [c for c in checks if not c[1]] + problems
     verdict = "PASS" if not failed else "FAIL"
-    print(f"\nDOCUMENTATION GATE: {verdict}  ({len(problems)} прапорців метрик, {sum(not c[1] for c in checks)} проваленихперевірок)"
-          .replace("проваленихперевірок", "провалених перевірок"))
+    warn = f", попереджень: {len(warnings)}" if warnings else ""
+    print(f"\nDOCUMENTATION GATE: {verdict}  (прапорців метрик: {len(problems)}, провалених перевірок: "
+          f"{sum(not c[1] for c in checks)}{warn})")
 
     if args.report:
         lines = [f"# Documentation Currency Audit — {today}", "", f"HEAD `{git('rev-parse', '--short', 'HEAD')}` · **{verdict}**", "",

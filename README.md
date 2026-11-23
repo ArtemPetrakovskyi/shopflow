@@ -52,8 +52,9 @@ python main.py
    (чому без Docker) і [ADR-0002](docs/architecture/adr/0002-protocol-contracts-and-constructor-di.md)
    (чому `Protocol` + DI і композиція) (10 хв).
 4. **Зрозуміти середовища** — [ISD](docs/isd.md): змінні, порядок запуску, CI/CD, відновлення (10 хв).
-5. **Перша зміна**: тест → код → `python main.py --no-serve --no-browser --strict` → оновити документацію,
-   яку зачіпає зміна → `python tools/doc_audit.py` = PASS → коміт.
+5. **Перша зміна**: тест → код → `python main.py --no-serve --no-browser --strict` → оновити документацію
+   за правилом «зміна коду = зміна документації» ([maintenance.md](docs/maintenance.md)) →
+   `python tools/doc_audit.py` = PASS → коміт.
 
 ## Тести
 
@@ -96,6 +97,7 @@ python fetch_metrics.py
 | [docs/isd.md](docs/isd.md) | DevOps | де і як працює: середовища, змінні, CI/CD, моніторинг, RTO/RPO |
 | [docs/architecture/adr/](docs/architecture/adr/) | розробники, архітектор | чому прийнято ключові рішення |
 | [docs/audience_matrix.md](docs/audience_matrix.md) | власник документації | чи має кожна аудиторія відповіді |
+| [docs/maintenance.md](docs/maintenance.md) | усі автори змін | хто, коли і за яким правилом оновлює документи |
 | [docs/doc_registry.json](docs/doc_registry.json), [docs/audit/](docs/audit/) | власник документації | реєстр документів і результати аудиту |
 
 ## Структура
@@ -112,3 +114,4 @@ reports/           архів аналізів і сирих відповіде�
 ## Власник
 
 Код і документація: **Artem Petrakovskyi** (Documentation Governance Manager).
+Регламент підтримки документації — [docs/maintenance.md](docs/maintenance.md). Звірено з кодом: 2026-11-23.

@@ -28,7 +28,8 @@
     "онбординг нового учасника",
     "конфігурації PyCharm"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
   },
   {
    "name": "docs/sdd.md (SDD)",
@@ -57,7 +58,8 @@
     "рев'ю PR",
     "QA: API-контракти"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
   },
   {
    "name": "docs/isd.md (ISD)",
@@ -87,7 +89,8 @@
     "відновлення після збою",
     "налаштування CI"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
   },
   {
    "name": "ADR-0001 metric server",
@@ -108,7 +111,8 @@
     "онбординг (README, крок 3)"
    ],
    "verdict": "update",
-   "history": true
+   "history": true,
+   "regime": true
   },
   {
    "name": "ADR-0002 Protocol + DI",
@@ -130,7 +134,8 @@
     "онбординг (README, крок 3)"
    ],
    "verdict": "update",
-   "history": true
+   "history": true,
+   "regime": true
   },
   {
    "name": "Docstrings src/shopflow",
@@ -150,7 +155,8 @@
    "consumers": [
     "підказки IDE/рев'ю коду ЛР8"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
   },
   {
    "name": "Docstrings ooaudit (API)",
@@ -171,7 +177,8 @@
    "consumers": [
     "опис ендпоінтів у server.py, використаний у ЛР8"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
   },
   {
    "name": "sonar-project.properties",
@@ -195,7 +202,8 @@
    "consumers": [
     "читається sonar_scanner.py / main.py"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
   },
   {
    "name": ".run/*.run.xml (PyCharm)",
@@ -217,7 +225,8 @@
    "consumers": [
     "запуск у PyCharm (ЛР8)"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
   },
   {
    "name": "curl_requests.ps1",
@@ -240,7 +249,8 @@
    "consumers": [
     "curl-запити Завдання 1 ЛР8"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
   },
   {
    "name": "api-requests.http",
@@ -300,7 +310,8 @@
    "consumers": [
     "запускаються сканером при кожному аналізі"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
   },
   {
    "name": "reports/analyses (архів аналізів)",
@@ -403,7 +414,8 @@
     "аудит документації",
     "README → Документація"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
   },
   {
    "name": ".github/workflows/quality.yml (CI)",
@@ -423,7 +435,8 @@
    "consumers": [
     "GitHub Actions"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
   },
   {
    "name": "Аудит документації (docs/audit)",
@@ -442,7 +455,29 @@
    "consumers": [
     "інвентаризація, звіт ЛР10"
    ],
-   "verdict": "update"
+   "verdict": "update",
+   "regime": true
+  },
+  {
+   "name": "docs/maintenance.md (регламент)",
+   "paths": [
+    "docs/maintenance.md"
+   ],
+   "kind": "process",
+   "category": "operational",
+   "audiences": [
+    "усі автори змін",
+    "власник документації"
+   ],
+   "gaps": [],
+   "owner": "Artem Petrakovskyi",
+   "covers": [],
+   "consumers": [
+    "tools/doc_audit.py (перевірка циклів)",
+    "README → Онбординг, крок 5"
+   ],
+   "verdict": "update",
+   "regime": true
   }
  ],
  "audience_matrix": [

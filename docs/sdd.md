@@ -5,6 +5,8 @@
 | Версія | 1.0 |
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
+| Звірено з кодом | 2026-11-23 (коміт `4b2147b`) |
+| Регламент | [maintenance.md](maintenance.md) |
 | Аудиторія | розробники, QA, архітектор |
 | Пов'язані документи | [ISD — інфраструктура і розгортання](isd.md) · [ADR-0001](architecture/adr/0001-local-sonarqube-compatible-metric-server.md) · [ADR-0002](architecture/adr/0002-protocol-contracts-and-constructor-di.md) · [README](../README.md) |
 
