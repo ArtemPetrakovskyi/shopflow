@@ -478,6 +478,27 @@
    ],
    "verdict": "update",
    "regime": true
+  },
+  {
+   "name": "docs/handover.md (Handover Package)",
+   "paths": [
+    "docs/handover.md"
+   ],
+   "kind": "process",
+   "category": "operational",
+   "audiences": [
+    "наступний власник",
+    "бізнес (приймальна сторона)"
+   ],
+   "gaps": [],
+   "owner": "Artem Petrakovskyi",
+   "covers": [],
+   "consumers": [
+    "передача проєкту",
+    "README → Документація"
+   ],
+   "verdict": "update",
+   "regime": true
   }
  ],
  "audience_matrix": [

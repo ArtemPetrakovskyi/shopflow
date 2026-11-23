@@ -23,6 +23,7 @@
 | .github/workflows/quality.yml (CI) | Artem Petrakovskyi | 90 днів | 2026-11-23 | експлуатаційна | стадії і gates конвеєра |
 | Аудит документації (docs/audit) | Artem Petrakovskyi | 90 днів | 2026-11-23 | експлуатаційна (процес) | кожен повний аудит |
 | docs/maintenance.md (регламент) | Artem Petrakovskyi | 180 днів | 2026-11-23 | експлуатаційна (процес) | новий документ у реєстрі, зміна циклів |
+| docs/handover.md (Handover Package) | Artem Petrakovskyi | 90 днів | 2026-11-23 | експлуатаційна (процес) | зміна власника, нового документа, Bus Factor |
 
 Заморожені артефакти (документація процесу, не переглядаються й не редагуються): `reports/analyses`,
 `reports/json`, `reports/logs`, звіти ЛР8 / ЛР9, повідомлення комітів. `postman_collection.json` — **deprecated**;
@@ -68,3 +69,4 @@
 |---|---|---|---|
 | 2026-11-23 | усі документи паспорта | первинне створення / інвентаризація | `af04727`, `4b2147b`, `c73ce56` |
 | 2026-11-23 | README.md, docs/sdd.md (SDD), docs/isd.md (ISD), curl_requests.ps1, docstrings `main.py` / `server.py` | позачерговий: `DRIFT` після коду Hotspots, `OOAUDIT_*`, автовідновлення історії сервером (`62f2033`) | `docs(maintenance): restore documentation currency, PASS` |
+| 2026-11-23 | docs/handover.md (Handover Package) | створення пакета передачі, вердикт Always Ready to Handover | `docs(handover): …` |

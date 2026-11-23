@@ -104,6 +104,7 @@ python fetch_metrics.py
 | [docs/architecture/adr/](docs/architecture/adr/) | розробники, архітектор | чому прийнято ключові рішення |
 | [docs/audience_matrix.md](docs/audience_matrix.md) | власник документації | чи має кожна аудиторія відповіді |
 | [docs/maintenance.md](docs/maintenance.md) | усі автори змін | хто, коли і за яким правилом оновлює документи |
+| [docs/handover.md](docs/handover.md) | наступний власник | реєстр, онбординг, Bus Factor, готовність до передачі |
 | [docs/doc_registry.json](docs/doc_registry.json), [docs/audit/](docs/audit/) | власник документації | реєстр документів і результати аудиту |
 
 ## Структура
