@@ -2,10 +2,10 @@
 
 | Поле | Значення |
 |---|---|
-| Версія | 1.0 |
+| Версія | 1.1 (OOAUDIT_PORT / OOAUDIT_DATA_DIR, сервер сам відновлює історію) |
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
-| Звірено з кодом | 2026-11-23 (коміт `4b2147b`) |
+| Звірено з кодом | 2026-11-23 (коміт `62f2033`) |
 | Регламент | [maintenance.md](maintenance.md) |
 | Аудиторія | DevOps, розробники, QA |
 | Пов'язані документи | [SDD — внутрішня будова](sdd.md) · [ADR-0001](architecture/adr/0001-local-sonarqube-compatible-metric-server.md) · [README](../README.md) |
@@ -23,7 +23,8 @@ flowchart LR
     M["main.py<br/>pipeline runner"] -->|HTTP 127.0.0.1:9000| S["Metric server<br/>ooaudit.server"]
     SC["Scanner<br/>sonar_scanner.py"] -->|POST /api/ce/submit| S
     C["REST client<br/>fetch_metrics.py"] -->|GET /api/measures/*| S
-    S --> D[(".metric-server/<br/>JSON store")]
+    S --> D[("OOAUDIT_DATA_DIR<br/>(.metric-server/)<br/>JSON store")]
+    S -->|при старті, якщо сховище порожнє| A[("reports/analyses<br/>архів у git")]
     B["Браузер"] -->|/dashboard| S
   end
   subgraph CI["GitHub Actions: ubuntu-latest (test)"]
@@ -38,9 +39,9 @@ flowchart LR
 
 | Середовище | Де | Python | Адреса сервера | Дані | Токен API |
 |---|---|---|---|---|---|
-| **dev** | Windows 11, PyCharm (`.run/`-конфігурації) | 3.9+ (перевірено 3.12, 3.13) | `http://localhost:9000` (`--port` якщо зайнятий) | `.metric-server/` (у `.gitignore`) | локальний демо-токен з `sonar-project.properties` |
+| **dev** | Windows 11, PyCharm (`.run/`-конфігурації) | 3.9+ (перевірено 3.11, 3.12, 3.13) | `http://localhost:9000` (`OOAUDIT_PORT` / `--port`, якщо зайнятий) | `.metric-server/` (у `.gitignore`) | локальний демо-токен з `sonar-project.properties` |
 | **test** | GitHub Actions, `ubuntu-latest`, ефемерний runner | 3.12 | `http://localhost:9000` всередині runner'а | створюються з `reports/analyses` і зникають після job | `SONAR_TOKEN` з GitHub Secrets (або демо-токен) |
-| **prod** (демо-стенд) | робоча станція захисту / приймання, реліз-тег `v*` | 3.9+ | `http://localhost:9000` | `.metric-server/` + архів у git | `SONAR_TOKEN`, заданий на стенді |
+| **prod** (демо-стенд) | робоча станція захисту / приймання, реліз-тег `v*` | 3.9+ | `http://localhost:9000` | `OOAUDIT_DATA_DIR` поза робочою копією (напр. `D:\ooaudit-data`) + архів у git | `SONAR_TOKEN`, заданий на стенді |
 
 Публічного продакшн-сервера немає: сервер слухає лише `127.0.0.1`. Демо-токен у `sonar-project.properties`
 призначений тільки для локального сервера без реальних даних. Для будь-якого розгортання поза localhost обов'язково
@@ -54,16 +55,19 @@ flowchart LR
 |---|---|---|---|---|---|
 | `SONAR_HOST_URL` | `ooaudit/util.py` → `sonar_scanner.py`, `fetch_metrics.py` | `sonar.host.url` з `sonar-project.properties` | не задається | не задається | не задається |
 | `SONAR_TOKEN` (секрет) | `ooaudit/util.py` → усі точки входу; сервер приймає саме цей токен | `sonar.token` з `sonar-project.properties` | не задається | `${{ secrets.SONAR_TOKEN }}` | задається адміністратором стенда |
+| `OOAUDIT_PORT` | `ooaudit/util.py` → `main.py`, `metric_server.py` (типове значення `--port`) | `9000` | не задається (або `9100`, якщо порт зайнятий) | не задається | порт стенда |
+| `OOAUDIT_DATA_DIR` | `ooaudit/util.py` → `main.py`, `metric_server.py` (типове значення `--data`) | `<корінь проєкту>/.metric-server` | не задається | не задається (ефемерний runner) | каталог поза робочою копією, щоб `git clean` не стер історію |
 | `PYTHONPATH`, `PYTHONIOENCODING` | дочірній процес unittest | виставляє сканер автоматично (`src`, `utf-8`) | — | — | — |
 
 `main.py` завжди працює з власним сервером `http://localhost:<--port>`, тому `SONAR_HOST_URL` на нього не впливає.
+Пріоритет: параметр командного рядка → змінна середовища → значення за замовчуванням / `sonar-project.properties`.
 
 ### 3.2 Параметри запуску
 
 | Команда | Параметри |
 |---|---|
-| `python main.py` | `--port 9000`, `--label BASELINE\|FAIL\|PASS`, `--snapshot NAME`, `--no-serve`, `--no-browser`, `--no-tests`, `--strict` |
-| `python metric_server.py` | `--host 127.0.0.1`, `--port 9000`, `--data .metric-server` |
+| `python main.py` | `--port` (типово `OOAUDIT_PORT` або 9000), `--label BASELINE\|FAIL\|PASS`, `--snapshot NAME`, `--no-serve`, `--no-browser`, `--no-tests`, `--strict` |
+| `python metric_server.py` | `--host 127.0.0.1`, `--port` (типово `OOAUDIT_PORT` або 9000), `--data` (типово `OOAUDIT_DATA_DIR` або `.metric-server`) |
 | `python sonar_scanner.py` | `-Dsonar.analysis.label=PASS`, `-Dsonar.host.url=…`, `--no-tests` |
 | `python fetch_metrics.py` | `--snapshot NAME` |
 | `python tools/doc_audit.py` | `--report docs/audit/doc_audit_report.md`, `--today YYYY-MM-DD` |
@@ -72,7 +76,7 @@ flowchart LR
 
 | Сховище | Розташування | Формат | Життєвий цикл |
 |---|---|---|---|
-| Сховище аналізів сервера | `.metric-server/projects/<projectKey>/*.json` | JSON, один файл на аналіз | runtime, не в git; відтворюється з архіву |
+| Сховище аналізів сервера | `<OOAUDIT_DATA_DIR>/projects/<projectKey>/*.json` (типово `.metric-server/`) | JSON, один файл на аналіз | runtime, не в git; відтворюється з архіву |
 | Архів аналізів | `reports/analyses/*.json` | JSON (`GET /api/ooaudit/analysis`) | у git, append-only; джерело відновлення історії |
 | Сирі відповіді Web API | `reports/json/<стан>/*.json`, `reports/json/latest/` | JSON | знімки станів у git; `latest/` — локально |
 | Протоколи тестів | `reports/logs/*.log` | text | у git (знімки FAIL/PASS) |
@@ -82,14 +86,16 @@ flowchart LR
 
 ### 5.1 Порядок запуску (startup order)
 
-1. **Сервер метрик**: `main.py` піднімає його у фоновому потоці (або окремо — `python metric_server.py`).
-   `AnalysisStore` читає `.metric-server/projects/*`.
-2. **Готовність**: `main.py` опитує `GET /api/system/status` до `"status": "UP"` (до 5 с).
-3. **Відновлення історії**: якщо `GET /api/project_analyses/search` порожній, **`main.py`** надсилає
-   `reports/analyses/*.json` у `POST /api/ooaudit/restore`. Сам сервер історію не відновлює: якщо запустити лише
-   `metric_server.py` на чистій машині, дашборд буде порожнім, доки не виконано `main.py`.
+1. **Сервер метрик**: `main.py` піднімає його у фоновому потоці (або окремо — `python metric_server.py`)
+   на порту `--port` / `OOAUDIT_PORT`. `AnalysisStore` читає `<OOAUDIT_DATA_DIR>/projects/*`.
+2. **Відновлення історії — на боці сервера**: якщо сховище порожнє, сервер ще до відкриття порту імпортує
+   `reports/analyses/*.json` (`restore_archive()`). Це однаково для `main.py` і `metric_server.py`; у консолі —
+   `Server restored N archived analyses` / `History: N archived analyses restored`. `POST /api/ooaudit/restore`
+   лишився для ручного імпорту.
+3. **Готовність**: `main.py` опитує `GET /api/system/status` до `"status": "UP"` (до 5 с).
 4. **Скан**: сканер робить AST-зріз і запускає unittest → `POST /api/ce/submit` → New Code + Quality Gate.
-5. **Звіт**: REST-клієнт зберігає сирий JSON у `reports/json/latest/` і друкує таблиці; відкривається дашборд.
+5. **Звіт**: REST-клієнт зберігає сирий JSON у `reports/json/latest/`, друкує таблиці й топ-5 hotspots
+   (`GET /api/ooaudit/hotspots`); відкривається сторінка `/hotspots`.
 
 Порт зайнятий → `main.py` завершується з підказкою `python main.py --port 9100`.
 
@@ -104,8 +110,8 @@ python main.py --label PASS          # сервер + історія + скан 
 ### 5.3 Відкат
 
 * Код і документація: `git revert <sha>` (бажано, історія зберігається) або `git checkout <попередній тег>` на стенді.
-* Дані: аналізи append-only, міграцій немає. Зіпсоване сховище → зупинити сервер, видалити `.metric-server/`,
-  запустити `python main.py` (історія відновиться з архіву, крок 3).
+* Дані: аналізи append-only, міграцій немає. Зіпсоване сховище → зупинити сервер, видалити каталог
+  `OOAUDIT_DATA_DIR` (типово `.metric-server/`), запустити сервер або `python main.py` (історія відновиться з архіву, крок 2).
 
 ## 6. CI/CD
 
@@ -127,6 +133,7 @@ CD: автоматичного деплою немає. Реліз — анот�
 |---|---|---|
 | Доступність сервера | `GET /api/system/status` (без токена) | `{"status": "UP"}` |
 | Якість дизайну | `GET /api/qualitygates/project_status?projectKey=shopflow-lab8`, вкладка *Overview* | `OK` |
+| Ризик-рейтинг | `GET /api/ooaudit/hotspots?project=shopflow-lab8`, вкладка *Hotspots* | немає класів `HIGH` |
 | Тренд метрик | `GET /api/measures/search_history`, вкладка *Activity* | CBO / LCOM\* не зростають |
 | Журнали | stdout сервера (HTTP-лог), лог сканера `HH:MM:SS.mmm INFO …`, протокол unittest в аналізі | без `ERROR` |
 | Конвеєр | статус job `quality` у GitHub Actions | зелений |
@@ -137,9 +144,10 @@ CD: автоматичного деплою немає. Реліз — анот�
 | Актив | Резервна копія | Частота | RPO | RTO |
 |---|---|---|---|---|
 | Код і документація | git remote (GitHub) | кожен `git push` | останній push | ≤ 5 хв (`git clone` + `python main.py`) |
-| Історія аналізів | `reports/analyses/*.json` у git (`main.py --snapshot NAME`) | після кожного BASELINE / FAIL / PASS | останній знімок у git (ціль ≤ 1 робочий день) | < 1 хв (автовідновлення, крок 5.1.3; виміряно 0,4 с на 6 аналізів) |
-| Runtime-сховище `.metric-server/` | не копіюється (похідні дані) | — | не застосовується | як для історії аналізів |
+| Історія аналізів | `reports/analyses/*.json` у git (`main.py --snapshot NAME`) | після кожного BASELINE / FAIL / PASS | останній знімок у git (ціль ≤ 1 робочий день) | < 1 хв (сервер відновлює при старті, крок 5.1.2; виміряно 0,4 с на 6 аналізів) |
+| Runtime-сховище `OOAUDIT_DATA_DIR` (`.metric-server/`) | не копіюється (похідні дані) | — | не застосовується | як для історії аналізів |
 | БД ShopFlow | не потрібна (`:memory:`, демо-дані) | — | — | миттєво при старті |
 
-Перевірка відновлення: видалити `.metric-server/` → `python main.py --no-serve --no-browser` → у виводі
-`Restored 6 archived analyses`, а `GET /api/project_analyses/search` повертає ≥ 6 аналізів.
+Перевірка відновлення: видалити каталог `OOAUDIT_DATA_DIR` (типово `.metric-server/`) → `python metric_server.py`
+→ у виводі `History: 6 archived analyses restored from reports/analyses`, а `GET /api/project_analyses/search`
+повертає ≥ 6 аналізів.

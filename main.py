@@ -1,13 +1,14 @@
 """Конвеєр аудиту ООП-дизайну «в один клік» (Run 'main' у PyCharm). Порядок запуску: docs/isd.md.
 
 Що відбувається:
-  1. піднімається сервер метрик із SonarQube-сумісним Web API на http://localhost:9000
+  1. піднімається сервер метрик із SonarQube-сумісним Web API на http://localhost:9000 (OOAUDIT_PORT)
      (якщо він ще не запущений окремо через metric_server.py);
-  2. у сервер імпортується історія аналізів зі станів Git (reports/analyses: Baseline -> FAIL -> PASS);
+  2. сервер сам відновлює історію аналізів із reports/analyses, якщо його сховище порожнє;
   3. сканер робить свіжий AST-зріз src/ + запускає unit-тести і відправляє звіт (POST /api/ce/submit);
   4. REST-клієнт витягує CK / MOOD / Lorenz-Kidd метрики через GET /api/measures/*,
      зберігає сирі JSON у reports/json/latest/ і друкує зведені таблиці та вердикт;
-  5. відкривається дашборд (Overview, Coupling Matrix, Classes, Inheritance, Activity).
+  5. друкується топ-5 design hotspots і відкривається сторінка Hotspots дашборда
+     (а також Overview, Coupling Matrix, Classes, Inheritance, Activity).
 
 Параметри:  --no-browser  --no-serve  --no-tests  --strict (CI)  --label PASS  --snapshot NAME  --port 9000
 """

@@ -2,10 +2,10 @@
 
 | Поле | Значення |
 |---|---|
-| Версія | 1.0 |
+| Версія | 1.1 (Hotspots, автовідновлення історії сервером) |
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
-| Звірено з кодом | 2026-11-23 (коміт `4b2147b`) |
+| Звірено з кодом | 2026-11-23 (коміт `62f2033`) |
 | Регламент | [maintenance.md](maintenance.md) |
 | Аудиторія | розробники, QA, архітектор |
 | Пов'язані документи | [ISD — інфраструктура і розгортання](isd.md) · [ADR-0001](architecture/adr/0001-local-sonarqube-compatible-metric-server.md) · [ADR-0002](architecture/adr/0002-protocol-contracts-and-constructor-di.md) · [README](../README.md) |
@@ -20,7 +20,8 @@ SDD відповідає на питання **«як система влашт�
 * **ShopFlow** — сервіс обробки замовлень інтернет-магазину: розрахунок ціни (валюта, промокод, ПДВ, доставка),
   резервування складу, оплата з антифрод-перевіркою, повернення коштів, сповіщення клієнта (e-mail + SMS), звіт продажів.
 * **ooaudit** — платформа контролю якості ООП-дизайну ShopFlow: AST-сканер, сервер метрик із SonarQube-сумісним
-  Web API (CK, MOOD, Лоренц–Кід, матриця зв'язності), Quality Gate на New Code і веб-дашборд.
+  Web API (CK, MOOD, Лоренц–Кід, матриця зв'язності), Quality Gate на New Code, ризик-рейтинг класів (Hotspots)
+  і веб-дашборд.
 
 Поза межами: реальний банк, SMTP/SMS-провайдери (використовуються sandbox-реалізації), багатокористувацький доступ.
 
@@ -35,22 +36,22 @@ System_Ext(git, "Git-репозиторій", "код, архів аналізі
 System_Boundary(sys, "shopflow-lab8") {
   Container(shop, "ShopFlow", "Python 3.9+, src/shopflow", "домен замовлень; фасад bootstrap.py")
   ContainerDb(db, "Order DB", "SQLite (in-memory)", "customers, products, orders")
-  Container(runner, "Pipeline runner", "main.py", "оркеструє запуск: сервер → історія → скан → звіт")
+  Container(runner, "Pipeline runner", "main.py", "оркеструє запуск: сервер → скан → звіт → hotspots")
   Container(scanner, "Scanner", "sonar_scanner.py + ooaudit.scanner", "AST-зріз + unittest → звіт")
-  Container(server, "Metric server", "ooaudit.server, http.server :9000", "SonarQube-сумісний Web API + дашборд")
-  ContainerDb(store, "Analysis store", "JSON-файли .metric-server/", "історія аналізів, Quality Gate")
+  Container(server, "Metric server", "ooaudit.server, http.server :9000", "SonarQube-сумісний Web API, hotspots, дашборд")
+  ContainerDb(store, "Analysis store", "JSON-файли, OOAUDIT_DATA_DIR", "історія аналізів, Quality Gate")
   Container(client, "REST client", "fetch_metrics.py + ooaudit.client", "GET /api/measures/* → таблиці, сирий JSON")
 }
 Rel(dev, runner, "python main.py", "CLI / PyCharm")
 Rel(ops, runner, "main.py --strict", "CI job")
-Rel(runner, server, "старт, POST /api/ooaudit/restore", "HTTP")
+Rel(runner, server, "старт; GET /api/ooaudit/hotspots", "HTTP")
 Rel(runner, scanner, "run_scan()")
 Rel(scanner, shop, "AST-аналіз коду + тести")
 Rel(shop, db, "SQL", "sqlite3")
 Rel(scanner, server, "POST /api/ce/submit", "HTTP + Basic token")
 Rel(server, store, "читає / пише JSON")
 Rel(client, server, "GET /api/measures/*", "HTTP + Basic token")
-Rel(runner, git, "читає reports/analyses")
+Rel(server, git, "при старті відновлює reports/analyses")
 UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
@@ -89,17 +90,18 @@ UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 
 | Компонент | Модуль | Відповідальність |
 |---|---|---|
-| Pipeline runner | `main.py` | один клік: сервер → відновлення історії → скан → REST-звіт → дашборд; `--strict` для CI |
-| Server launcher | `metric_server.py` | лише сервер метрик (аналог `docker run sonarqube`) |
+| Pipeline runner | `main.py` | один клік: сервер → скан → REST-звіт → топ-5 hotspots → сторінка Hotspots; `--strict` для CI |
+| Server launcher | `metric_server.py` | лише сервер метрик (аналог `docker run sonarqube`); теж відновлює історію при старті |
 | Scanner CLI | `sonar_scanner.py` | аналог `sonar-scanner`, параметри `-Dkey=value` |
 | Client CLI | `fetch_metrics.py` | видобуток метрик через Web API, архів знімків `--snapshot` |
 | Analyzer | `analysis.py` | AST-модель проєкту і `MetricsEngine`: CK (WMC, CBO, RFC, LCOM\*, LCOM4, DIT, NOC), MOOD, Лоренц–Кід, DSM |
 | Scanner core | `scanner.py` | читає `sonar-project.properties`, запускає unittest, надсилає звіт |
 | Store | `store.py` | `AnalysisStore`: збереження аналізів, міри файлів/каталогів/проєкту, New Code, Quality Gate |
-| HTTP API | `server.py` | маршрутизація `api_<verb>_<path>`, автентифікація токеном, формат помилок SonarQube |
-| Dashboard | `dashboard.py` | HTML-сторінки: Overview, Coupling Matrix, Classes, Inheritance, Activity |
+| HTTP API | `server.py` | маршрутизація `api_<verb>_<path>`, автентифікація токеном, формат помилок SonarQube; `restore_archive()` при старті |
+| Hotspots | `hotspots.py` | ризик-рейтинг `risk = WMC × CBO × (1 + LCOM*)`, рівні HIGH ≥ 300 / MEDIUM ≥ 100 / LOW, правила антипатернів (God Object, Inheritance Hell, Fragile base) |
+| Dashboard | `dashboard.py` | HTML-сторінки: Overview, Hotspots, Coupling Matrix, Classes, Inheritance, Activity |
 | REST client | `client.py` | `SonarApi`: GET/POST, збереження сирого JSON, таблиці |
-| Utilities | `util.py` | `.properties` + змінні `SONAR_*`, git-метадані, запуск unittest |
+| Utilities | `util.py` | `.properties` + змінні `SONAR_*`, `OOAUDIT_PORT` / `OOAUDIT_DATA_DIR`, git-метадані, запуск unittest |
 | Doc gate | `tools/doc_audit.py` | Documentation as Code: метрики актуальності документації, структурні перевірки |
 
 ## 4. Послідовність аналізу
@@ -111,17 +113,20 @@ sequenceDiagram
   participant St as AnalysisStore
   participant Sc as Scanner
   participant C as REST client
-  M->>S: старт (якщо не запущений) і очікування GET /api/system/status = UP
-  M->>S: GET /api/project_analyses/search
-  alt історія порожня
-    M->>S: POST /api/ooaudit/restore (reports/analyses/*.json)
+  M->>S: старт (якщо не запущений)
+  S->>St: завантажити OOAUDIT_DATA_DIR
+  alt сховище порожнє
+    S->>St: restore_archive(reports/analyses/*.json)
   end
+  M->>S: очікування GET /api/system/status = UP
   M->>Sc: run_scan(): AST-зріз src + unittest
   Sc->>S: POST /api/ce/submit
   S->>St: зберегти аналіз, порахувати New Code і Quality Gate
   M->>C: fetch_all()
   C->>S: GET /api/measures/component, component_tree, qualitygates/project_status
   C-->>M: таблиці CK / MOOD + reports/json/latest/*.json
+  M->>S: GET /api/ooaudit/hotspots?top=5
+  M-->>M: топ-5 hotspots, відкрити /hotspots
 ```
 
 ## 5. Модель даних
@@ -137,7 +142,7 @@ sequenceDiagram
 `OrderDTO`: `order_id`, `customer_id`, `ship_to`, `lines[OrderLineDTO(sku, quantity, unit_price)]`, `currency`,
 `promo_code`, `subtotal`, `discount`, `tax`, `shipping`, `total`, `status`, `payment_ref`. Усі суми — `Decimal`.
 
-### 5.2 ooaudit (JSON, `.metric-server/projects/<projectKey>/*.json`)
+### 5.2 ooaudit (JSON, `<OOAUDIT_DATA_DIR>/projects/<projectKey>/*.json`, типово `.metric-server/`)
 
 | Поле аналізу | Зміст |
 |---|---|
@@ -181,9 +186,10 @@ sequenceDiagram
 | `GET /api/project_analyses/search` | `project` | `analyses[]` (ключ, дата, мітка, ревізія) |
 | `GET /api/ooaudit/dsm` | `project` | матриця зв'язності класів (`classes[]`, `matrix[i][j]`) |
 | `GET /api/ooaudit/analysis` | `id` | повний збережений аналіз (для архіву в git) |
-| `POST /api/ooaudit/restore` | тіло — аналіз або масив аналізів | `{"restored": N, "total": M}` |
+| `GET /api/ooaudit/hotspots` | `project`, `top=10`, `analysisId` | `{"analysisId", "formula", "hotspots": [{"key", "name", "path", "risk", "severity", "wmc", "cbo", "lcom", "findings"}]}` за спаданням `risk` |
+| `POST /api/ooaudit/restore` | тіло — аналіз або масив аналізів | `{"restored": N, "total": M}` (ручний імпорт; при старті сервер відновлює архів сам) |
 
-Веб-сторінки (без `/api`): `/projects`, `/dashboard?id=`, `/matrix?id=`, `/classes?id=`, `/inheritance?id=`,
+Веб-сторінки (без `/api`): `/projects`, `/dashboard?id=`, `/hotspots?id=`, `/matrix?id=`, `/classes?id=`, `/inheritance?id=`,
 `/activity?id=`; параметр `analysis=` відкриває будь-який збережений стан.
 
 ### 6.3 Quality Gate «Lab8 OO Design Way»

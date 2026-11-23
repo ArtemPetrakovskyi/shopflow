@@ -10,10 +10,12 @@ Python 3.9+, лише стандартна бібліотека: **без Docker
 ПДВ країни, доставка), перевіряє і резервує склад, проводить оплату з антифрод-перевіркою, робить повернення,
 надсилає клієнту e-mail з рахунком і SMS, формує CSV-звіт продажів.
 ooaudit — «рентген» коду ShopFlow: SonarQube-сумісний сервер метрик, дашборд і Quality Gate, який зупиняє зміну,
-якщо зв'язність (CBO), згуртованість (LCOM\*) або глибина успадкування (DIT) виходять за пороги.
+якщо зв'язність (CBO), згуртованість (LCOM\*) або глибина успадкування (DIT) виходять за пороги, і будує
+**ризик-рейтинг класів (Hotspots)**: `risk = WMC × CBO × (1 + LCOM*)` — з яких класів починати рефакторинг.
 
 **Для кого.** Команда розробки (розробники, QA, DevOps) — щоб безпечно змінювати код; власник продукту / приймальна
-сторона — щоб бачити на дашборді, що система лишається підтримуваною (Quality Gate *Passed*, тренд метрик).
+сторона — щоб бачити на дашборді, що система лишається підтримуваною (Quality Gate *Passed*, тренд метрик)
+і де зосереджено технічний ризик (сторінка *Hotspots*: HIGH / MEDIUM / LOW).
 
 ## Швидкий старт
 
@@ -25,9 +27,10 @@ cd shopflow-lab8
 python main.py
 ```
 
-За ~1 с піднімається сервер метрик, відновлюється історія аналізів, виконується скан із тестами,
-друкуються таблиці CK / MOOD і відкривається дашборд <http://localhost:9000/dashboard?id=shopflow-lab8>
-(очікуваний результат — `Quality Gate: PASSED`). Порт зайнятий → `python main.py --port 9100`. Зупинка — `Ctrl+C`.
+За ~1 с піднімається сервер метрик (він сам відновлює історію аналізів), виконується скан із тестами, друкуються
+таблиці CK / MOOD, вердикт `Quality Gate: PASSED` і топ-5 hotspots, а в браузері відкривається сторінка
+**Hotspots** <http://localhost:9000/hotspots?id=shopflow-lab8> (поряд вкладка *Overview* з Quality Gate).
+Порт зайнятий → `python main.py --port 9100` або змінна `OOAUDIT_PORT=9100`. Зупинка — `Ctrl+C`.
 
 **PyCharm:** `File → Open…` → тека проєкту → будь-який інтерпретатор Python 3.9+ → готові конфігурації з `.run/`:
 
@@ -45,7 +48,7 @@ python main.py
 
 Шлях нового учасника команди (≈ 1 година):
 
-1. **Запустити** «Швидкий старт» і відкрити вкладки дашборда *Overview* і *Coupling Matrix* (10 хв).
+1. **Запустити** «Швидкий старт» і переглянути вкладки дашборда *Hotspots*, *Overview* і *Coupling Matrix* (10 хв).
 2. **Зрозуміти будову** — [SDD](docs/sdd.md): контейнерна діаграма C4, знайти свій модуль у таблиці компонентів,
    переглянути API-контракти (15 хв).
 3. **Зрозуміти рішення** — [ADR-0001](docs/architecture/adr/0001-local-sonarqube-compatible-metric-server.md)
@@ -60,7 +63,7 @@ python main.py
 
 | Перевірка | Команда | Умова успіху |
 |---|---|---|
-| Unit-тести (14, поведінкові через фасад `shopflow.bootstrap`) | `python -m unittest discover -s tests -t . -v` | 0 failures / errors |
+| Unit-тести (17: поведінка фасаду `shopflow.bootstrap` + ризик-рейтинг) | `python -m unittest discover -s tests -t . -v` | 0 failures / errors |
 | Quality Gate ООП-дизайну | `python main.py --no-serve --no-browser --strict` | CBO ≤ 8, LCOM\* ≤ 0.2, DIT ≤ 2, NMO = 0 на New Code; тести зелені |
 | Documentation gate | `python tools/doc_audit.py` | `DOCUMENTATION GATE: PASS` |
 
@@ -68,12 +71,15 @@ python main.py
 
 ## Конфігурація
 
-Параметри аналізу — `sonar-project.properties`. Змінні середовища (як у `sonar-scanner`) мають пріоритет над файлом:
+Параметри аналізу — `sonar-project.properties`. Змінні середовища мають пріоритет над файлом і типовими значеннями
+(параметри командного рядка `--port` / `--data` — над змінними):
 
-| Змінна | Призначення |
-|---|---|
-| `SONAR_HOST_URL` | адреса сервера метрик для `sonar_scanner.py` і `fetch_metrics.py` |
-| `SONAR_TOKEN` | токен Web API (секрет; у CI — з GitHub Secrets) |
+| Змінна | Призначення | Типово |
+|---|---|---|
+| `OOAUDIT_PORT` | порт сервера метрик для `main.py` і `metric_server.py` | `9000` |
+| `OOAUDIT_DATA_DIR` | каталог runtime-сховища аналізів | `.metric-server` у корені проєкту |
+| `SONAR_HOST_URL` | адреса сервера метрик для `sonar_scanner.py` і `fetch_metrics.py` | з `sonar-project.properties` |
+| `SONAR_TOKEN` | токен Web API (секрет; у CI — з GitHub Secrets) | з `sonar-project.properties` |
 
 ## Ручний режим (Web API)
 
@@ -114,4 +120,4 @@ reports/           архів аналізів і сирих відповіде�
 ## Власник
 
 Код і документація: **Artem Petrakovskyi** (Documentation Governance Manager).
-Регламент підтримки документації — [docs/maintenance.md](docs/maintenance.md). Звірено з кодом: 2026-11-23.
+Регламент підтримки документації — [docs/maintenance.md](docs/maintenance.md). Звірено з кодом: 2026-11-23 (коміт `62f2033`).

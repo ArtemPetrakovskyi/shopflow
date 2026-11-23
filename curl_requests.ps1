@@ -7,6 +7,7 @@ $Keys  = "class_complexity,wmc,coupling_between_objects,lcom4,cohesion_in_method
 curl.exe -s -u "${Token}:" "$Base/api/measures/component?component=shopflow-lab8:src/shopflow/domain/checkout_service.py&metricKeys=$Keys"
 curl.exe -s -u "${Token}:" "$Base/api/measures/component?component=shopflow-lab8&metricKeys=mhf,ahf,mif,aif,pof,cof"
 curl.exe -s -u "${Token}:" "$Base/api/qualitygates/project_status?projectKey=shopflow-lab8"
+curl.exe -s -u "${Token}:" "$Base/api/ooaudit/hotspots?project=shopflow-lab8&top=5"
 
 # 2) Invoke-RestMethod (Basic-автентифікація токеном як логіном і порожнім паролем)
 $Auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("${Token}:"))

@@ -122,7 +122,7 @@ def structural_checks() -> list[tuple[str, bool, str]]:
         server = (ROOT / "ooaudit" / "server.py").read_text(encoding="utf-8")
         handlers = re.findall(r"def api_(get|post)_(\w+)\(", server)
         documented = {(v.lower(), r[5:].replace("/", "_")) for v, r in re.findall(r"`(GET|POST) (/api/[\w/]+)", text)}
-        undocumented = [f"{v.upper()} {h}" for v, h in handlers if (v, h) not in documented]
+        undocumented = [f"{v.upper()} → api_{v}_{h}()" for v, h in handlers if (v, h) not in documented]
         checks.append(("SDD описує всі HTTP-маршрути", not undocumented, ", ".join(undocumented) or f"маршрутів: {len(handlers)}"))
     if isd.exists():
         text = isd.read_text(encoding="utf-8")

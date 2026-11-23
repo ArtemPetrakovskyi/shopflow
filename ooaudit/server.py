@@ -16,7 +16,8 @@
 Розширення ooaudit (не входять у SonarQube):
   GET  /api/ooaudit/dsm?project=          — матриця зв'язності (Coupling Matrix)
   GET  /api/ooaudit/analysis?id=          — повний збережений аналіз (для архіву в git)
-  POST /api/ooaudit/restore               — імпорт архівних аналізів
+  GET  /api/ooaudit/hotspots?project=&top= — ризик-рейтинг класів, risk = WMC * CBO * (1 + LCOM*)
+  POST /api/ooaudit/restore               — імпорт архівних аналізів (при старті сервер робить це сам)
 Повний контракт (параметри, відповіді, помилки, автентифікація): docs/sdd.md, розділ «API-контракти».
 """
 from __future__ import annotations

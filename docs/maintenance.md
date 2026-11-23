@@ -61,3 +61,10 @@
 і рядок «Звірено з кодом» → коміт `docs(maintenance): review <документ>`.
 
 Прострочений перегляд → Documentation gate = FAIL. Перевірити наперед: `python tools/doc_audit.py --today 2027-03-01`.
+
+## 4. Журнал переглядів
+
+| Дата | Документ | Причина | Коміт |
+|---|---|---|---|
+| 2026-11-23 | усі документи паспорта | первинне створення / інвентаризація | `af04727`, `4b2147b`, `c73ce56` |
+| 2026-11-23 | README.md, docs/sdd.md (SDD), docs/isd.md (ISD), curl_requests.ps1, docstrings `main.py` / `server.py` | позачерговий: `DRIFT` після коду Hotspots, `OOAUDIT_*`, автовідновлення історії сервером (`62f2033`) | `docs(maintenance): restore documentation currency, PASS` |
