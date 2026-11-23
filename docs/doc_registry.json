@@ -1,0 +1,60 @@
+{
+  "artifacts": [
+    {"name": "README.md", "paths": ["README.md"], "kind": "product", "category": "operational",
+     "audiences": ["розробники", "новачок"], "gaps": ["бізнес (призначення)", "DevOps (розгортання/відкат)", "QA (контракти)"],
+     "owner": "Artem Petrakovskyi", "covers": ["main.py", "metric_server.py", "sonar_scanner.py", "fetch_metrics.py", "ooaudit/server.py", "src/shopflow/bootstrap.py"],
+     "consumers": ["інструкція запуску під час здачі ЛР8", "посилання з LR8-звіту (Додаток А)"], "verdict": "update"},
+    {"name": "Docstrings src/shopflow", "paths": ["src/shopflow/**/*.py"], "kind": "product", "category": "technical",
+     "audiences": ["розробники"], "gaps": ["QA", "бізнес"], "owner": "Artem Petrakovskyi", "covers": [],
+     "consumers": ["підказки IDE/рев'ю коду ЛР8"], "verdict": "update"},
+    {"name": "Docstrings ooaudit (API)", "paths": ["ooaudit/*.py"], "kind": "product", "category": "technical",
+     "audiences": ["розробники", "QA"], "gaps": ["DevOps", "бізнес"], "owner": "Artem Petrakovskyi", "covers": [],
+     "consumers": ["опис ендпоінтів у server.py, використаний у ЛР8"], "verdict": "update"},
+    {"name": "sonar-project.properties", "paths": ["sonar-project.properties"], "kind": "product", "category": "operational",
+     "audiences": ["DevOps", "розробники"], "gaps": ["бізнес", "QA"], "owner": "Artem Petrakovskyi", "covers": ["ooaudit/scanner.py"],
+     "consumers": ["читається sonar_scanner.py / main.py"], "verdict": "update"},
+    {"name": ".run/*.run.xml (PyCharm)", "paths": [".run"], "kind": "product", "category": "operational",
+     "audiences": ["новачок", "розробники"], "gaps": ["DevOps", "бізнес"], "owner": "Artem Petrakovskyi", "covers": [],
+     "consumers": ["запуск у PyCharm (ЛР8)"], "verdict": "update"},
+    {"name": "curl_requests.ps1", "paths": ["curl_requests.ps1"], "kind": "product", "category": "technical",
+     "audiences": ["QA", "розробники"], "gaps": ["бізнес"], "owner": "Artem Petrakovskyi", "covers": ["ooaudit/server.py"],
+     "consumers": ["curl-запити Завдання 1 ЛР8"], "verdict": "update"},
+    {"name": "api-requests.http", "paths": ["api-requests.http"], "kind": "product", "category": "technical",
+     "audiences": ["QA"], "gaps": ["усі інші"], "owner": "Artem Petrakovskyi", "covers": ["ooaudit/server.py"],
+     "consumers": [], "verdict": "update"},
+    {"name": "postman_collection.json", "paths": ["postman_collection.json"], "kind": "product", "category": "technical",
+     "audiences": ["QA"], "gaps": ["усі інші"], "owner": "Artem Petrakovskyi", "covers": ["ooaudit/server.py"],
+     "consumers": [], "verdict": "update"},
+    {"name": "tests/ (виконувана специфікація)", "paths": ["tests"], "kind": "product", "category": "technical",
+     "audiences": ["QA", "розробники"], "gaps": ["бізнес", "DevOps"], "owner": "Artem Petrakovskyi", "covers": [],
+     "consumers": ["запускаються сканером при кожному аналізі"], "verdict": "update"},
+    {"name": "reports/analyses (архів аналізів)", "paths": ["reports/analyses"], "kind": "process", "category": "technical",
+     "audiences": ["QA", "бізнес (викладач)"], "gaps": ["DevOps"], "owner": "Artem Petrakovskyi", "covers": [],
+     "consumers": ["main.py відновлює історію на сервері"], "verdict": "deprecated"},
+    {"name": "reports/json + reports/logs", "paths": ["reports/json", "reports/logs"], "kind": "process", "category": "technical",
+     "audiences": ["бізнес (викладач)", "QA"], "gaps": ["розробники", "DevOps"], "owner": "Artem Petrakovskyi", "covers": [],
+     "consumers": ["лістинги та протоколи у звіті ЛР8"], "verdict": "deprecated"},
+    {"name": "Звіти ЛР8/ЛР9 (Project Hub, .docx)", "paths": [], "kind": "process", "category": "architectural",
+     "audiences": ["бізнес (викладач)"], "gaps": ["розробники", "DevOps", "QA"], "owner": "Artem Petrakovskyi", "covers": [],
+     "consumers": ["захист ЛР8/ЛР9"], "verdict": "deprecated"},
+    {"name": "Повідомлення комітів (git log)", "paths": [], "kind": "process", "category": "technical",
+     "audiences": ["розробники"], "gaps": ["бізнес", "QA", "DevOps"], "owner": "Artem Petrakovskyi", "covers": [],
+     "consumers": ["git log / blame під час аудиту"], "verdict": "deprecated"}
+  ],
+  "audience_matrix": [
+    {"audience": "Новачок", "questions": [
+      {"q": "Як запустити проєкт локально?", "doc": "README.md#Швидкий старт"},
+      {"q": "Який шлях онбордингу?", "doc": "README.md#Онбординг"}]},
+    {"audience": "Розробники", "questions": [
+      {"q": "З якими компонентами взаємодіє мій модуль?", "doc": "docs/sdd.md"},
+      {"q": "Чому прийнято саме такі рішення?", "doc": "docs/architecture/adr/0001-local-sonarqube-compatible-metric-server.md"}]},
+    {"audience": "QA", "questions": [
+      {"q": "Де описані контракти поведінки (API)?", "doc": "docs/sdd.md#API-контракти"},
+      {"q": "Як запустити тести і Quality Gate?", "doc": "README.md#Тести"}]},
+    {"audience": "DevOps", "questions": [
+      {"q": "Як розгорнути і відкотити реліз?", "doc": "docs/isd.md#Розгортання"},
+      {"q": "Які середовища, змінні та RTO/RPO?", "doc": "docs/isd.md#RTO"}]},
+    {"audience": "Бізнес", "questions": [
+      {"q": "Що система робить і для кого?", "doc": "README.md#Призначення"}]}
+  ]
+}
