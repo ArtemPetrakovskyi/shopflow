@@ -1,3 +1,11 @@
+---
+title: Аудит документації ЛР10 — FAIL
+owner: Artem Petrakovskyi
+status: published
+review_date: 2027-05-22
+tags: [archive]
+---
+
 # Documentation Currency Audit — 2026-11-23
 
 HEAD `62f2033` · **FAIL**

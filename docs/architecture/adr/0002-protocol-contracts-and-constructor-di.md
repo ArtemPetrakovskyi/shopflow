@@ -1,3 +1,11 @@
+---
+title: ADR-0002. Контракти Protocol + DI, композиція замість успадкування
+owner: Artem Petrakovskyi
+status: published
+review_date: 2027-05-22
+tags: [architecture, adr]
+---
+
 # ADR-0002. Контракти `typing.Protocol` + впровадження через конструктор; композиція замість успадкування
 
 | Поле | Значення |
@@ -7,7 +15,7 @@
 | Дата рішення | 2026-11-15 (коміти `cffe07d`, `3537aed`) |
 | Записано | 2026-11-23, ретроспективно; історію рішення перенесено сюди з docstring-ів коду |
 | Автор / власник | Artem Petrakovskyi |
-| Зачіпає | `src/shopflow/domain/*`, `src/shopflow/reporting/*`, `src/shopflow/bootstrap.py`; [SDD §3.1](../../sdd.md) |
+| Зачіпає | `src/shopflow/domain/*`, `src/shopflow/reporting/*`, `src/shopflow/bootstrap.py`; [SDD §3.1](../sdd.md) |
 
 ## Контекст
 

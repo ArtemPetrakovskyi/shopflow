@@ -1,3 +1,11 @@
+---
+title: Аудит документації ЛР10 — PASS
+owner: Artem Petrakovskyi
+status: published
+review_date: 2027-05-22
+tags: [archive]
+---
+
 # Documentation Currency Audit — 2026-11-23
 
 HEAD `c7e5740` · **PASS**

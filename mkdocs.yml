@@ -1,0 +1,118 @@
+# База знань ShopFlow + ooaudit (Documentation as Code). Збірка: mkdocs build --strict
+# Чому MkDocs Material і GitHub Pages — docs/architecture/adr/0005-mkdocs-material-github-pages.md
+site_name: ShopFlow + ooaudit — база знань
+site_description: Сервіс замовлень ShopFlow і платформа контролю ООП-дизайну ooaudit
+site_author: Artem Petrakovskyi
+site_url: https://artempetrakovskyi.github.io/shopflow/
+repo_url: https://github.com/ArtemPetrakovskyi/shopflow
+repo_name: ArtemPetrakovskyi/shopflow
+edit_uri: edit/main/docs/
+copyright: Документація — Artem Petrakovskyi · Documentation as Code
+
+theme:
+  name: material
+  language: uk
+  font: false                      # системні шрифти: без запитів до Google Fonts
+  features:
+    - navigation.tabs              # 4 рівні піраміди = 4 вкладки
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - content.code.copy
+    - content.action.edit
+    - search.highlight
+  palette:
+    - scheme: default
+      primary: indigo
+      toggle: {icon: material/weather-night, name: Темна тема}
+    - scheme: slate
+      primary: indigo
+      toggle: {icon: material/weather-sunny, name: Світла тема}
+
+extra:
+  status:                          # front matter status: draft / in-review / published / deprecated
+    deprecated: Застаріла сторінка (deprecated)
+    draft: Чернетка
+    in-review: На рев'ю
+
+extra_css:
+  - assets/stylesheets/extra.css
+
+nav:
+  - Головна: index.md
+  - "Рівень 2 · Розробникам":
+      - developer/index.md
+      - Внесок і Definition of Done: developer/CONTRIBUTING.md
+      - Локальне середовище: developer/local-setup.md
+      - Стандарти коду: developer/code-standards.md
+      - Супровід документації: developer/documentation-maintenance.md
+      - Handover Package: developer/handover.md
+      - Регламент ЛР10 (deprecated): developer/maintenance.md
+      - Історія змін: changelog.md
+  - "Рівень 3 · API":
+      - api/index.md
+  - "Рівень 4 · Архітектура":
+      - architecture/index.md
+      - SDD: architecture/sdd.md
+      - ISD: architecture/isd.md
+      - Матриця аудиторій: architecture/audience-matrix.md
+      - ADR:
+          - architecture/adr/index.md
+          - ADR-0001 Сервер метрик: architecture/adr/0001-local-sonarqube-compatible-metric-server.md
+          - ADR-0002 Protocol + DI: architecture/adr/0002-protocol-contracts-and-constructor-di.md
+          - ADR-0003 Регламент у таблиці: architecture/adr/0003-review-cycles-in-maintenance-table.md
+          - ADR-0004 Паспорт у front matter: architecture/adr/0004-document-passport-in-front-matter.md
+          - ADR-0005 MkDocs Material + Pages: architecture/adr/0005-mkdocs-material-github-pages.md
+          - ADR-0006 Версії сайту (mike): architecture/adr/0006-versioned-site-with-mike.md
+  - Архів процесу:
+      - archive/index.md
+      - Інвентаризація ЛР10: archive/lab10-inventory.md
+      - Аудит ЛР10 — базовий: archive/lab10-doc-audit-baseline.md
+      - Аудит ЛР10 — FAIL: archive/lab10-doc-audit-fail.md
+      - Аудит ЛР10 — PASS: archive/lab10-doc-audit-pass.md
+  - Теги: tags.md
+
+plugins:
+  - search:
+      lang: [ru, en]               # lunr не має українського стемера; ru — найближчий
+  - tags
+  - roamlinks                      # [[wikilinks]] з Obsidian -> звичайні посилання
+  - mermaid2:
+      javascript: assets/javascripts/mermaid.min.js   # локальна копія Mermaid 11: збірка без CDN
+  - git-revision-date-localized:
+      type: date
+      locale: uk
+      enable_creation_date: true
+      fallback_to_build_date: true
+      enable_git_follow: false     # без --follow: дати для перенесених у ЛР11 сторінок не «плутаються»
+      strict: !ENV [GIT_REVISION_STRICT, true]   # у CI сторінка без історії git = попередження = Exit Code 1
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true            # відсутній включений файл = помилка збірки
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:mermaid2.fence_mermaid_custom
+
+validation:                        # будь-яке з цього -> WARNING -> у --strict Exit Code 1
+  nav:
+    omitted_files: warn            # orphan-сторінка поза nav
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn                # мертве посилання
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn

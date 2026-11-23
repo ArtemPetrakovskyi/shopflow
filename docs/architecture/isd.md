@@ -1,4 +1,14 @@
+---
+title: ISD — Infrastructure System Design
+owner: Artem Petrakovskyi
+status: published
+review_date: 2027-02-21
+tags: [ops, architecture]
+---
+
 # Infrastructure System Design (ISD) — ShopFlow + ooaudit
+
+Пов'язані документи: [[sdd|SDD]] · [[0001-local-sonarqube-compatible-metric-server|ADR-0001]] · [[0005-mkdocs-material-github-pages|ADR-0005]] · [[local-setup|Локальне середовище]] · [[handover|Handover Package]].
 
 | Поле | Значення |
 |---|---|
@@ -6,9 +16,9 @@
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
 | Звірено з кодом | 2026-11-23 (коміт `62f2033`) |
-| Регламент | [maintenance.md](maintenance.md) |
+| Регламент | [Супровід документації](../developer/documentation-maintenance.md) · review_date у front matter |
 | Аудиторія | DevOps, розробники, QA |
-| Пов'язані документи | [SDD — внутрішня будова](sdd.md) · [ADR-0001](architecture/adr/0001-local-sonarqube-compatible-metric-server.md) · [README](../README.md) |
+| Пов'язані документи | [SDD — внутрішня будова](sdd.md) · [ADR-0001](adr/0001-local-sonarqube-compatible-metric-server.md) · [Головна](../index.md) |
 
 ISD відповідає на питання **«де і як система працює»**: топологія, середовища, конфігурація, порядок запуску,
 CI/CD, моніторинг, резервне копіювання. Внутрішня будова (компоненти, дані, API) — у [SDD](sdd.md).

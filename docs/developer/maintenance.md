@@ -1,3 +1,18 @@
+---
+title: Регламент підтримки документації (ЛР10)
+owner: Artem Petrakovskyi
+status: deprecated
+superseded_by: developer/documentation-maintenance.md
+review_date: 2027-05-22
+tags: [developer, archive]
+---
+
+!!! warning "Сторінка застаріла (deprecated)"
+    **Актуальний документ: [Супровід документації](documentation-maintenance.md).**
+    Таблиця регламенту нижче була джерелом дат перегляду в ЛР10. З ЛР11 власник, статус і дата перегляду
+    зберігаються у front matter кожного документа ([ADR-0004](../architecture/adr/0004-document-passport-in-front-matter.md)),
+    а прострочені сторінки перелічує конвеєр документації. Сторінку збережено як історичний запис.
+
 # Регламент підтримки документації
 
 Власник регламенту — Documentation Governance Manager **Artem Petrakovskyi**. Регламент виконується автоматично:

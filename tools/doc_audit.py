@@ -23,6 +23,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 REGISTRY = ROOT / "docs" / "doc_registry.json"
 LIVING_VERDICTS = {"update"}
 WARNING_FLAGS = ("SUSPICIOUS",)                      # > 90 днів — сигнал до перегляду; FAIL дає STALE і прострочений цикл
@@ -106,10 +107,9 @@ def dangling_references(registry: dict) -> list[str]:
 
 def structural_checks() -> list[tuple[str, bool, str]]:
     checks = []
-    sdd, isd = ROOT / "docs" / "sdd.md", ROOT / "docs" / "isd.md"
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    checks.append(("SDD існує (docs/sdd.md)", sdd.exists(), ""))
-    checks.append(("ISD існує (docs/isd.md)", isd.exists(), ""))
+    sdd, isd = ROOT / "docs" / "architecture" / "sdd.md", ROOT / "docs" / "architecture" / "isd.md"
+    checks.append(("SDD існує (docs/architecture/sdd.md)", sdd.exists(), ""))
+    checks.append(("ISD існує (docs/architecture/isd.md)", isd.exists(), ""))
     adrs = sorted((ROOT / "docs" / "architecture" / "adr").glob("*.md")) if (ROOT / "docs" / "architecture" / "adr").exists() else []
     checks.append(("ADR ≥ 2 (docs/architecture/adr)", len(adrs) >= 2, f"ADR: {len(adrs)}"))
     if sdd.exists():
@@ -132,27 +132,25 @@ def structural_checks() -> list[tuple[str, bool, str]]:
             env |= set(re.findall(r"os\.environ\[\s*[\"'](\w+)", f.read_text(encoding="utf-8")))
         missing = sorted(v for v in env if v not in text)
         checks.append(("ISD описує всі змінні середовища", not missing, ", ".join(missing) or f"змінних: {len(env)}"))
-        missing_r = sorted(v for v in env if v not in readme)
-        checks.append(("README описує змінні запуску", not missing_r, ", ".join(missing_r) or "ok"))
+        setup = (ROOT / "docs" / "developer" / "local-setup.md").read_text(encoding="utf-8")
+        missing_r = sorted(v for v in env if v not in setup)      # README — 5-хвилинний огляд (рівень 1), змінні — рівень 2
+        checks.append(("Developer Docs описують змінні запуску", not missing_r, ", ".join(missing_r) or "ok"))
     return checks
 
 
 def maintenance_checks(registry: dict, today: date) -> list[tuple[str, bool, str]]:
-    path = ROOT / "docs" / "maintenance.md"
-    if not any(a.get("regime") for a in registry["artifacts"]):
-        return []                                   # регламент ще не запроваджено (Завдання 3)
-    if not path.exists():
-        return [("Регламент docs/maintenance.md існує", False, "")]
-    rows = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        cells = [c.strip(" `*") for c in line.strip().strip("|").split("|")]
-        if len(cells) >= 4 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", cells[3]):
-            rows[cells[0]] = (cells[1], int(re.sub(r"\D", "", cells[2]) or 0), date.fromisoformat(cells[3]))
-    living = [a for a in registry["artifacts"] if a["verdict"] in LIVING_VERDICTS and a.get("regime")]
-    missing = [a["name"] for a in living if a["name"] not in rows]
-    overdue = [n for n, (_o, cycle, last) in rows.items() if cycle and (today - last).days > cycle]
-    return [("Регламент docs/maintenance.md існує", True, f"документів: {len(rows)}"),
-            ("Кожен документ паспорта має власника і цикл", not missing, ", ".join(missing) or "ok"),
+    """Регламент супроводу (ADR-0004): паспорт у front matter кожної сторінки; для не-Markdown артефактів —
+    поле review_date у реєстрі. Прострочений перегляд = FAIL (як у ЛР10)."""
+    import review_audit                                     # tools/review_audit.py
+    passports = review_audit.collect(today)
+    broken = [f"{p.path} ({'; '.join(p.problems)})" for p in passports if p.state == "INVALID"]
+    overdue = [p.path for p in passports if p.state == "OVERDUE"]
+    for art in registry["artifacts"]:
+        if art["verdict"] in LIVING_VERDICTS and art.get("review_date"):
+            if date.fromisoformat(art["review_date"]) < today:
+                overdue.append(art["name"])
+    return [("Кожна сторінка має паспорт owner / status / review_date", not broken,
+             ", ".join(broken) or f"документів: {len(passports)}"),
             ("Немає прострочених переглядів", not overdue, ", ".join(overdue) or "ok")]
 
 

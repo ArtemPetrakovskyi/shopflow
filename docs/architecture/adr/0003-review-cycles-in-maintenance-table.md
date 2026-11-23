@@ -1,7 +1,8 @@
 ---
 title: ADR-0003. Цикли перегляду документації — таблиця в maintenance.md
 owner: Artem Petrakovskyi
-status: published
+status: deprecated
+superseded_by: architecture/adr/0004-document-passport-in-front-matter.md
 review_date: 2027-05-22
 tags: [architecture, adr]
 ---
@@ -11,7 +12,7 @@ tags: [architecture, adr]
 | Поле | Значення |
 |---|---|
 | Номер | 0003 |
-| Статус | **Accepted** |
+| Статус | **Superseded by [ADR-0004](0004-document-passport-in-front-matter.md)** (було: Accepted) |
 | Дата рішення | 2026-11-23 (коміт `c73ce56`) |
 | Записано | 2026-11-23, ретроспективно, перед міграцією бази знань у MkDocs |
 | Автор / власник | Artem Petrakovskyi |

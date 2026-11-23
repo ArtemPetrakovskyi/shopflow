@@ -1,0 +1,44 @@
+---
+title: Історія змін
+owner: Artem Petrakovskyi
+status: published
+review_date: 2027-02-21
+tags: [developer]
+---
+
+# Історія змін
+
+Формат — [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/), версії — [SemVer](https://semver.org/lang/uk/).
+Версія API = `info.version` контракту OpenAPI = `ooaudit.__version__`. Кожен pull request, що змінює публічну
+поведінку, додає рядок у розділ «Unreleased» ([[CONTRIBUTING|CONTRIBUTING]]).
+
+## [Unreleased]
+
+### Added
+
+- База знань Documentation as Code: піраміда README → Developer → API → Architecture на MkDocs Material,
+  паспорти front matter (`owner`, `status`, `review_date`), `.github/CODEOWNERS`, граф знань Obsidian.
+- ADR-0003…0006; ADR-0003 замінено ADR-0004 (паспорт у front matter).
+- `tools/review_audit.py` — аудит `review_date` за паспортами.
+
+### Deprecated
+
+- `docs/developer/maintenance.md` (таблиця регламенту ЛР10) → [Супровід документації](developer/documentation-maintenance.md).
+
+## [1.4.2] — 2026-11-23
+
+### Added
+
+- `GET /api/ooaudit/hotspots`, сторінка Hotspots, змінні `OOAUDIT_PORT` / `OOAUDIT_DATA_DIR`; сервер сам відновлює
+  історію аналізів при старті (ЛР10).
+- Архітектурний паспорт SDD / ISD / ADR-0001, ADR-0002, Documentation gate `tools/doc_audit.py` (ЛР10).
+
+### Fixed
+
+- Відбитки класів для New Code не залежать від версії Python (3.11–3.13).
+
+## [1.4.0] — 2026-11-15
+
+### Added
+
+- Сервер метрик CK / MOOD / Лоренц–Кід із SonarQube-сумісним Web API, сканер, дашборд, Quality Gate (ЛР8).

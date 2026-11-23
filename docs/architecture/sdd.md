@@ -1,4 +1,14 @@
+---
+title: SDD — System Design Document
+owner: Artem Petrakovskyi
+status: published
+review_date: 2027-05-22
+tags: [architecture]
+---
+
 # Software Design Document (SDD) — ShopFlow + ooaudit
+
+Пов'язані документи: [[isd|ISD]] · [[0001-local-sonarqube-compatible-metric-server|ADR-0001]] · [[0002-protocol-contracts-and-constructor-di|ADR-0002]] · [[local-setup|Локальне середовище]] · [[code-standards|Стандарти коду]].
 
 | Поле | Значення |
 |---|---|
@@ -6,9 +16,9 @@
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
 | Звірено з кодом | 2026-11-23 (коміт `62f2033`) |
-| Регламент | [maintenance.md](maintenance.md) |
+| Регламент | [Супровід документації](../developer/documentation-maintenance.md) · review_date у front matter |
 | Аудиторія | розробники, QA, архітектор |
-| Пов'язані документи | [ISD — інфраструктура і розгортання](isd.md) · [ADR-0001](architecture/adr/0001-local-sonarqube-compatible-metric-server.md) · [ADR-0002](architecture/adr/0002-protocol-contracts-and-constructor-di.md) · [README](../README.md) |
+| Пов'язані документи | [ISD — інфраструктура і розгортання](isd.md) · [ADR-0001](adr/0001-local-sonarqube-compatible-metric-server.md) · [ADR-0002](adr/0002-protocol-contracts-and-constructor-di.md) · [Головна](../index.md) |
 
 SDD відповідає на питання **«як система влаштована зсередини»**: контейнери, компоненти, дані, контракти.
 Питання **«де і як вона працює»** (середовища, змінні, CI/CD, бекапи, порядок запуску) — у [ISD](isd.md).
@@ -70,7 +80,7 @@ UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ### 3.1 ShopFlow (`src/shopflow`)
 
 Правило залежностей: **domain** знає лише `contracts.py` і `dto`; конкретні класи інфраструктури та сторонніх
-сервісів зв'язує один composition root — `bootstrap.py` ([ADR-0002](architecture/adr/0002-protocol-contracts-and-constructor-di.md)).
+сервісів зв'язує один composition root — `bootstrap.py` ([ADR-0002](adr/0002-protocol-contracts-and-constructor-di.md)).
 
 | Шар | Модуль | Відповідальність | Ключові класи / функції | Взаємодіє з |
 |---|---|---|---|---|
@@ -115,7 +125,7 @@ UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 | Dashboard | `dashboard.py` | HTML-сторінки: Overview, Hotspots, Coupling Matrix, Classes, Inheritance, Activity | `store.py` (через сервер), `hotspots.py`; браузер користувача | [§1](isd.md), [§7](isd.md) |
 | REST client | `client.py` | `SonarApi`: GET/POST, збереження сирого JSON, таблиці | HTTP → `server.py` | [§3.1](isd.md) (`SONAR_*`) |
 | Utilities | `util.py` | `.properties` + змінні `SONAR_*`, `OOAUDIT_PORT` / `OOAUDIT_DATA_DIR`, git-метадані, запуск unittest | усі точки входу, `scanner.py` | [§3.1](isd.md) |
-| Doc gate | `tools/doc_audit.py` | Documentation as Code: метрики актуальності документації, структурні перевірки | git CLI, `docs/doc_registry.json`, `docs/maintenance.md` | [§6](isd.md) (Documentation gate) |
+| Doc gate | `tools/doc_audit.py` | Documentation as Code: метрики актуальності документації, структурні перевірки | git CLI, `docs/doc_registry.json`, front matter документів | [§6](isd.md) (Documentation gate) |
 
 ## 4. Послідовність аналізу
 
@@ -226,7 +236,7 @@ sequenceDiagram
 
 | ADR | Рішення | Статус |
 |---|---|---|
-| [0001](architecture/adr/0001-local-sonarqube-compatible-metric-server.md) | власний сервер із SonarQube-сумісним Web API замість SonarQube у Docker | Accepted |
-| [0002](architecture/adr/0002-protocol-contracts-and-constructor-di.md) | контракти `typing.Protocol` + впровадження через конструктор, композиція замість успадкування | Accepted |
+| [0001](adr/0001-local-sonarqube-compatible-metric-server.md) | власний сервер із SonarQube-сумісним Web API замість SonarQube у Docker | Accepted |
+| [0002](adr/0002-protocol-contracts-and-constructor-di.md) | контракти `typing.Protocol` + впровадження через конструктор, композиція замість успадкування | Accepted |
 
 Розгортання, змінні середовища, CI/CD, моніторинг і RTO/RPO — у [ISD](isd.md).

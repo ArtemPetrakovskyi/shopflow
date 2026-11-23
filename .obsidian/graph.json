@@ -1,0 +1,43 @@
+{
+  "search": "path:docs OR file:README",
+  "showTags": true,
+  "showAttachments": false,
+  "showOrphans": true,
+  "colorGroups": [
+    {
+      "query": "path:docs/architecture",
+      "color": {
+        "a": 1,
+        "rgb": 9133302
+      }
+    },
+    {
+      "query": "tag:#api",
+      "color": {
+        "a": 1,
+        "rgb": 3900150
+      }
+    },
+    {
+      "query": "tag:#ops",
+      "color": {
+        "a": 1,
+        "rgb": 16096779
+      }
+    },
+    {
+      "query": "path:docs/developer",
+      "color": {
+        "a": 1,
+        "rgb": 2278750
+      }
+    }
+  ],
+  "showArrow": false,
+  "textFadeMultiplier": 0,
+  "nodeSizeMultiplier": 1.1,
+  "lineSizeMultiplier": 1,
+  "repelStrength": 12,
+  "linkStrength": 1,
+  "linkDistance": 180
+}

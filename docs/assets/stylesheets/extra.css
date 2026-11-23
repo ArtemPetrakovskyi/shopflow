@@ -1,0 +1,5 @@
+/* Позначка статусу сторінки з front matter (status) і банер deprecated */
+.md-status--draft::after { mask-image: var(--md-status--new); background-color: #f59e0b; }
+.md-status--in-review::after { mask-image: var(--md-status--new); background-color: #2563eb; }
+.doc-passport { font-size: .72rem; color: var(--md-default-fg-color--light); margin-top: -.6rem; }
+.md-status--published { display: none; }

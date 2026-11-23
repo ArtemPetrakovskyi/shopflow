@@ -5,3 +5,9 @@ __pycache__/
 venv/
 .metric-server/
 reports/json/latest/
+
+# Documentation as Code
+site/
+sdk-client/
+.obsidian/workspace*.json
+.obsidian/cache

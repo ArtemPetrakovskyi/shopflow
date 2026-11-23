@@ -32,9 +32,9 @@
    "regime": true
   },
   {
-   "name": "docs/sdd.md (SDD)",
+   "name": "SDD (docs/architecture/sdd.md)",
    "paths": [
-    "docs/sdd.md"
+    "docs/architecture/sdd.md"
    ],
    "kind": "product",
    "category": "architectural",
@@ -62,9 +62,9 @@
    "regime": true
   },
   {
-   "name": "docs/isd.md (ISD)",
+   "name": "ISD (docs/architecture/isd.md)",
    "paths": [
-    "docs/isd.md"
+    "docs/architecture/isd.md"
    ],
    "kind": "product",
    "category": "operational",
@@ -156,7 +156,8 @@
     "підказки IDE/рев'ю коду ЛР8"
    ],
    "verdict": "update",
-   "regime": true
+   "regime": true,
+   "review_date": "2027-05-22"
   },
   {
    "name": "Docstrings ooaudit (API)",
@@ -178,7 +179,8 @@
     "опис ендпоінтів у server.py, використаний у ЛР8"
    ],
    "verdict": "update",
-   "regime": true
+   "regime": true,
+   "review_date": "2027-05-22"
   },
   {
    "name": "sonar-project.properties",
@@ -203,7 +205,8 @@
     "читається sonar_scanner.py / main.py"
    ],
    "verdict": "update",
-   "regime": true
+   "regime": true,
+   "review_date": "2027-02-21"
   },
   {
    "name": ".run/*.run.xml (PyCharm)",
@@ -226,7 +229,8 @@
     "запуск у PyCharm (ЛР8)"
    ],
    "verdict": "update",
-   "regime": true
+   "regime": true,
+   "review_date": "2027-02-21"
   },
   {
    "name": "curl_requests.ps1",
@@ -250,7 +254,8 @@
     "curl-запити Завдання 1 ЛР8"
    ],
    "verdict": "update",
-   "regime": true
+   "regime": true,
+   "review_date": "2027-02-21"
   },
   {
    "name": "api-requests.http",
@@ -311,7 +316,8 @@
     "запускаються сканером при кожному аналізі"
    ],
    "verdict": "update",
-   "regime": true
+   "regime": true,
+   "review_date": "2027-05-22"
   },
   {
    "name": "reports/analyses (архів аналізів)",
@@ -398,9 +404,9 @@
    "verdict": "deprecated"
   },
   {
-   "name": "docs/audience_matrix.md",
+   "name": "Матриця аудиторій (docs/architecture/audience-matrix.md)",
    "paths": [
-    "docs/audience_matrix.md"
+    "docs/architecture/audience-matrix.md"
    ],
    "kind": "process",
    "category": "operational",
@@ -436,12 +442,13 @@
     "GitHub Actions"
    ],
    "verdict": "update",
-   "regime": true
+   "regime": true,
+   "review_date": "2027-02-21"
   },
   {
-   "name": "Аудит документації (docs/audit)",
+   "name": "Архів аудиту ЛР10 (docs/archive)",
    "paths": [
-    "docs/audit"
+    "docs/archive"
    ],
    "kind": "process",
    "category": "operational",
@@ -459,9 +466,9 @@
    "regime": true
   },
   {
-   "name": "docs/maintenance.md (регламент)",
+   "name": "Регламент ЛР10 (docs/developer/maintenance.md)",
    "paths": [
-    "docs/maintenance.md"
+    "docs/developer/maintenance.md"
    ],
    "kind": "process",
    "category": "operational",
@@ -476,13 +483,13 @@
     "tools/doc_audit.py (перевірка циклів)",
     "README → Онбординг, крок 5"
    ],
-   "verdict": "update",
-   "regime": true
+   "verdict": "deprecated",
+   "note": "deprecated у ЛР11: замінено front matter (ADR-0004) і docs/developer/documentation-maintenance.md"
   },
   {
-   "name": "docs/handover.md (Handover Package)",
+   "name": "Handover Package (docs/developer/handover.md)",
    "paths": [
-    "docs/handover.md"
+    "docs/developer/handover.md"
    ],
    "kind": "process",
    "category": "operational",
@@ -499,6 +506,75 @@
    ],
    "verdict": "update",
    "regime": true
+  },
+  {
+   "name": "База знань MkDocs (docs/**, mkdocs.yml)",
+   "paths": [
+    "mkdocs.yml",
+    "docs/index.md",
+    "docs/developer",
+    "docs/architecture/index.md",
+    "docs/architecture/adr/index.md"
+   ],
+   "kind": "product",
+   "category": "operational",
+   "audiences": [
+    "усі"
+   ],
+   "gaps": [],
+   "owner": "Artem Petrakovskyi",
+   "covers": [],
+   "consumers": [
+    "сайт https://artempetrakovskyi.github.io/shopflow/",
+    "Obsidian Vault"
+   ],
+   "verdict": "update",
+   "regime": true
+  },
+  {
+   "name": "ADR-0003…0006 (docs/architecture/adr)",
+   "paths": [
+    "docs/architecture/adr/0003-review-cycles-in-maintenance-table.md",
+    "docs/architecture/adr/0004-document-passport-in-front-matter.md",
+    "docs/architecture/adr/0005-mkdocs-material-github-pages.md",
+    "docs/architecture/adr/0006-versioned-site-with-mike.md"
+   ],
+   "kind": "product",
+   "category": "architectural",
+   "audiences": [
+    "розробники",
+    "архітектор"
+   ],
+   "gaps": [],
+   "owner": "Artem Petrakovskyi",
+   "covers": [],
+   "consumers": [
+    "журнал ADR",
+    "Супровід документації"
+   ],
+   "verdict": "update",
+   "regime": true,
+   "history": true
+  },
+  {
+   "name": ".github/CODEOWNERS",
+   "paths": [
+    ".github/CODEOWNERS"
+   ],
+   "kind": "process",
+   "category": "operational",
+   "audiences": [
+    "рев'юери"
+   ],
+   "gaps": [],
+   "owner": "Artem Petrakovskyi",
+   "covers": [],
+   "consumers": [
+    "GitHub: обов'язкове рев'ю власника"
+   ],
+   "verdict": "update",
+   "regime": true,
+   "review_date": "2027-02-21"
   }
  ],
  "audience_matrix": [
@@ -511,7 +587,7 @@
     },
     {
      "q": "Який шлях онбордингу?",
-     "doc": "README.md#Онбординг"
+     "doc": "docs/developer/index.md#Онбординг"
     }
    ]
   },
@@ -520,7 +596,7 @@
    "questions": [
     {
      "q": "З якими компонентами взаємодіє мій модуль?",
-     "doc": "docs/sdd.md"
+     "doc": "docs/architecture/sdd.md"
     },
     {
      "q": "Чому прийнято саме такі рішення?",
@@ -533,11 +609,11 @@
    "questions": [
     {
      "q": "Де описані контракти поведінки (API)?",
-     "doc": "docs/sdd.md#API-контракти"
+     "doc": "docs/architecture/sdd.md#API-контракти"
     },
     {
      "q": "Як запустити тести і Quality Gate?",
-     "doc": "README.md#Тести"
+     "doc": "docs/developer/local-setup.md#Тести"
     }
    ]
   },
@@ -546,11 +622,11 @@
    "questions": [
     {
      "q": "Як розгорнути і відкотити реліз?",
-     "doc": "docs/isd.md#Розгортання"
+     "doc": "docs/architecture/isd.md#Розгортання"
     },
     {
      "q": "Які середовища, змінні та RTO/RPO?",
-     "doc": "docs/isd.md#RTO"
+     "doc": "docs/architecture/isd.md#RTO"
     }
    ]
   },

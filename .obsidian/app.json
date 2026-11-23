@@ -1,0 +1,6 @@
+{
+  "userIgnoreFilters": ["site/", "sdk-client/", "reports/", "src/", "ooaudit/", "tests/", "tools/", ".github/"],
+  "alwaysUpdateLinks": true,
+  "newLinkFormat": "shortest",
+  "useMarkdownLinks": false
+}

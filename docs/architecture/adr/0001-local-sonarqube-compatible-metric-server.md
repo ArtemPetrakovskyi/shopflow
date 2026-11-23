@@ -1,3 +1,11 @@
+---
+title: ADR-0001. Власний сервер метрик із SonarQube-сумісним Web API
+owner: Artem Petrakovskyi
+status: published
+review_date: 2027-05-22
+tags: [architecture, adr]
+---
+
 # ADR-0001. Власний сервер метрик із SonarQube-сумісним Web API замість SonarQube у Docker
 
 | Поле | Значення |
@@ -7,7 +15,7 @@
 | Дата рішення | 2026-11-15 (коміт `50cfb6e`) |
 | Записано | 2026-11-23, ретроспективно під час аудиту документації |
 | Автор / власник | Artem Petrakovskyi |
-| Зачіпає | `ooaudit/*`, `metric_server.py`, `sonar_scanner.py`, `main.py`; [SDD §2–3](../../sdd.md), [ISD §1, §5](../../isd.md) |
+| Зачіпає | `ooaudit/*`, `metric_server.py`, `sonar_scanner.py`, `main.py`; [SDD §2–3](../sdd.md), [ISD §1, §5](../isd.md) |
 
 ## Контекст
 
@@ -38,7 +46,7 @@ SonarQube Web API з тим самим форматом відповідей, т
 
 * **+** Запуск без Docker і залежностей: `python main.py` на Python 3.9+; CI — один job на `ubuntu-latest`.
 * **+** Запити `curl` / Postman / клієнти SonarQube працюють без змін; можливий перехід на справжній SonarQube.
-* **+** Історія аналізів архівується в git (`reports/analyses`) і відновлюється за < 1 с (RTO, [ISD §8](../../isd.md)).
-* **−** Це не SonarQube: лише 15 маршрутів (перелік — [SDD §6](../../sdd.md)), без багатокористувацького доступу.
+* **+** Історія аналізів архівується в git (`reports/analyses`) і відновлюється за < 1 с (RTO, [ISD §8](../isd.md)).
+* **−** Це не SonarQube: лише 15 маршрутів (перелік — [SDD §6](../sdd.md)), без багатокористувацького доступу.
 * **−** Коректність метрик — відповідальність команди (покривається тестами та звіркою з еталонними прикладами).
 * **−** Сумісність з новими версіями Python треба перевіряти (див. коміт `fix(ooaudit): Python-version-independent class fingerprints`).

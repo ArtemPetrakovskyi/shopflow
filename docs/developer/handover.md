@@ -1,9 +1,19 @@
+---
+title: Handover Package
+owner: Artem Petrakovskyi
+status: published
+review_date: 2027-02-21
+tags: [ops, developer]
+---
+
 # Handover Package — ShopFlow + ooaudit
+
+Пов'язані документи: [[sdd|SDD]] · [[isd|ISD]] · [[CONTRIBUTING|CONTRIBUTING]] · [[documentation-maintenance|Супровід документації]].
 
 | Поле | Значення |
 |---|---|
 | Дата | 2026-11-23 |
-| Стан репозиторію | коміт `c7e5740` (`docs(maintenance): restore documentation currency, PASS`) |
+| Стан репозиторію | коміт `c7e5740` (`docs(maintenance): restore documentation currency, PASS`); шляхи оновлено при міграції в базу знань MkDocs (ЛР11) |
 | Передає | Artem Petrakovskyi — власник коду і документації (Documentation Governance Manager) |
 | Приймає | наступний власник / команда супроводу (вписується при передачі) |
 | Вердикт | **Always Ready to Handover** (обґрунтування — §5) |
@@ -13,17 +23,19 @@
 | Документ | Розташування | Тип | Категорія | Власник | Статус | Остання перевірка |
 |---|---|---|---|---|---|---|
 | README | `README.md` | продукт | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |
-| SDD | `docs/sdd.md` | продукт | архітектурна | Artem Petrakovskyi | Active (v1.1) | 2026-11-23 |
-| ISD | `docs/isd.md` | продукт | експлуатаційна | Artem Petrakovskyi | Active (v1.1) | 2026-11-23 |
-| ADR-0001, ADR-0002 | `docs/architecture/adr/` | продукт | архітектурна | Artem Petrakovskyi | Accepted | 2026-11-23 |
+| SDD | `docs/architecture/sdd.md` | продукт | архітектурна | Artem Petrakovskyi | Active (v1.1) | 2026-11-23 |
+| ISD | `docs/architecture/isd.md` | продукт | експлуатаційна | Artem Petrakovskyi | Active (v1.1) | 2026-11-23 |
+| ADR-0001…0006 | `docs/architecture/adr/` | продукт | архітектурна | Artem Petrakovskyi | журнал зі статусами Accepted / Superseded / Proposed | 2026-11-23 |
 | Docstrings | `src/shopflow/**`, `ooaudit/*.py` | продукт | технічна | Artem Petrakovskyi | Active | 2026-11-23 |
 | Тести (виконувана специфікація) | `tests/` | продукт | технічна | Artem Petrakovskyi | Active, 17 тестів | 2026-11-23 |
 | Конфігурації запуску | `sonar-project.properties`, `.run/`, `.github/workflows/quality.yml` | продукт | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |
 | Приклади API | `curl_requests.ps1` | продукт | технічна | Artem Petrakovskyi | Active | 2026-11-23 |
-| Матриця аудиторій | `docs/audience_matrix.md` | процес | експлуатаційна | Artem Petrakovskyi | Active, 5/5 аудиторій | 2026-11-23 |
-| Регламент | `docs/maintenance.md` | процес | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |
-| Аудит документації | `docs/audit/`, `docs/doc_registry.json`, `tools/doc_audit.py` | процес | експлуатаційна | Artem Petrakovskyi | Active, gate PASS | 2026-11-23 |
-| Handover Package | `docs/handover.md` | процес | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |
+| Матриця аудиторій | `docs/architecture/audience-matrix.md` | процес | експлуатаційна | Artem Petrakovskyi | Active, 5/5 аудиторій | 2026-11-23 |
+| Супровід документації | `docs/developer/documentation-maintenance.md` + front matter кожної сторінки | процес | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |
+| Регламент ЛР10 | `docs/developer/maintenance.md` | процес | експлуатаційна | Artem Petrakovskyi | **Deprecated** (→ Супровід документації) | — |
+| База знань (сайт) | `mkdocs.yml`, `docs/`, `.github/CODEOWNERS` | продукт | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |
+| Аудит документації | `docs/archive/`, `docs/doc_registry.json`, `tools/doc_audit.py` | процес | експлуатаційна | Artem Petrakovskyi | Active, gate PASS | 2026-11-23 |
+| Handover Package | `docs/developer/handover.md` | процес | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |
 | Postman-колекція | `postman_collection.json` | продукт | технічна | Artem Petrakovskyi | **Deprecated** (не оновлюється) | — |
 | api-requests.http | — | продукт | технічна | — | **Deleted** 2026-11-23 | — |
 | Архів аналізів, сирий JSON, логи, звіти ЛР8/ЛР9, git log | `reports/**`, Project Hub | процес | технічна / архітектурна | Artem Petrakovskyi | **Frozen** (історичний запис) | — |
@@ -33,18 +45,18 @@
 ## 2. Онбординг нового власника (≈ 1 година)
 
 1. **Запустити** на чистому клоні: `python main.py` → `Quality Gate: PASSED`, сторінка *Hotspots* (README «Швидкий старт»).
-2. **Прочитати будову і рішення**: [SDD](sdd.md) (C4, компоненти, API-контракти) → [ADR-0001](architecture/adr/0001-local-sonarqube-compatible-metric-server.md),
-   [ADR-0002](architecture/adr/0002-protocol-contracts-and-constructor-di.md).
-3. **Прочитати експлуатацію**: [ISD](isd.md) — середовища, змінні `OOAUDIT_*` / `SONAR_*`, порядок запуску, CI, RTO/RPO;
+2. **Прочитати будову і рішення**: [SDD](../architecture/sdd.md) (C4, компоненти, API-контракти) → [ADR-0001](../architecture/adr/0001-local-sonarqube-compatible-metric-server.md),
+   [ADR-0002](../architecture/adr/0002-protocol-contracts-and-constructor-di.md).
+3. **Прочитати експлуатацію**: [ISD](../architecture/isd.md) — середовища, змінні `OOAUDIT_*` / `SONAR_*`, порядок запуску, CI, RTO/RPO;
    виконати перевірку відновлення з ISD §8.
-4. **Прийняти регламент**: [maintenance.md](maintenance.md) — вписати себе власником у таблицю §1, прийняти правило
+4. **Прийняти регламент**: [Супровід документації](documentation-maintenance.md) — вписати себе `owner` у front matter і `.github/CODEOWNERS`, прийняти правило
    «зміна коду = зміна документації».
 5. **Перша зміна під наглядом**: будь-яка дрібна зміна коду з оновленням документації → три зелені gates
    (`unittest`, `main.py --strict`, `tools/doc_audit.py`) → коміт.
 
 ## 3. Декларація Bus Factor
 
-```
+```text
 $ git shortlog -sn c7e5740
     16  Artem Petrakovskyi
 ```
@@ -57,7 +69,7 @@ $ git shortlog -sn c7e5740
 | Як запустити і що має вийти? | README «Швидкий старт» |
 | Чому без Docker / чому `Protocol` + DI? | ADR-0001, ADR-0002 |
 | Де пороги Quality Gate і як їх змінити? | SDD §6.3 (`ooaudit/store.py`, `GATE`) |
-| Як додати маршрут API? | SDD §3.2, §6 + правило з maintenance.md §2 |
+| Як додати маршрут API? | SDD §3.2, §6 + правило «зміна коду = зміна документації» |
 | Як відновити історію аналізів після збою? | ISD §5.3, §8 (RTO < 1 хв) |
 | Де секрети і як їх задати? | ISD §3.1: лише `SONAR_TOKEN` у змінній середовища / GitHub Secrets; у документах значень немає |
 | Що можна не підтримувати? | §1: Deprecated / Deleted / Frozen |

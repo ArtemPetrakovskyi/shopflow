@@ -1,3 +1,11 @@
+---
+title: Інвентаризація документації (ЛР10)
+owner: Artem Petrakovskyi
+status: published
+review_date: 2027-05-22
+tags: [archive]
+---
+
 # Інвентаризаційний аудит документації ShopFlow (2026-11-23)
 
 Ролі: Documentation Governance Manager — Artem Petrakovskyi. Інструмент: Git CLI + `tools/doc_audit.py`

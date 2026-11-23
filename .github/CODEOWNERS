@@ -1,0 +1,11 @@
+# Власники документації (Лекція 8: «власник документа»). Зміни в цих шляхах не зливаються
+# в main без схвалення власника (Settings → Branches → Require review from Code Owners).
+# Перелік власників і циклів перегляду — front matter кожної сторінки (owner / review_date).
+
+/docs/                        @ArtemPetrakovskyi
+/docs/api/openapi.yaml        @ArtemPetrakovskyi
+/docs/architecture/adr/       @ArtemPetrakovskyi
+/README.md                    @ArtemPetrakovskyi
+/mkdocs.yml                   @ArtemPetrakovskyi
+/.spectral.yaml               @ArtemPetrakovskyi
+/.github/workflows/docs.yml   @ArtemPetrakovskyi
