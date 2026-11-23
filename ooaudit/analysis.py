@@ -33,6 +33,21 @@ INTERFACE_BASES = {"ABC", "abc.ABC", "Protocol", "typing.Protocol"}
 
 
 # --------------------------------------------------------------------------- model
+
+def canonical_dump(node: object) -> str:
+    """Відбиток AST, однаковий для Python 3.9-3.13.
+
+    ast.dump() змінює формат між версіями (3.12 додав поле type_params, 3.13 перестав друкувати
+    порожні поля), тож хеш класу для New Code рахується з власного канонічного дампу:
+    порожні та None-поля пропускаються, атрибути позицій не враховуються."""
+    if isinstance(node, ast.AST):
+        parts = [f"{name}={canonical_dump(value)}" for name in node._fields
+                 for value in [getattr(node, name, None)] if value is not None and value != []]
+        return f"{type(node).__name__}({', '.join(parts)})"
+    if isinstance(node, list):
+        return "[" + ", ".join(canonical_dump(item) for item in node) + "]"
+    return repr(node)
+
 @dataclass
 class MethodModel:
     name: str
@@ -329,7 +344,7 @@ class ProjectModel:
             collector.visit(deco)
         refs = collector.refs
         refs.pop(f"{mod.name}.{node.name}", None)
-        digest = hashlib.sha1(ast.dump(node, include_attributes=False).encode()).hexdigest()[:12]
+        digest = hashlib.sha1(canonical_dump(node).encode()).hexdigest()[:12]
         decorators = [ast.unparse(d) for d in node.decorator_list]
         meta_abc = any(k.arg == "metaclass" and "ABCMeta" in ast.unparse(k.value) for k in node.keywords)
         cls = ClassModel(node.name, mod.name, mod.path, node.lineno, node.end_lineno,

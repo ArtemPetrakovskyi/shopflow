@@ -16,7 +16,7 @@
     "path": "src/shopflow/domain/checkout_service.py",
     "line": 13,
     "endLine": 44,
-    "hash": "bb35bbfd254a",
+    "hash": "3b5d64f86ea9",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -77,7 +77,7 @@
     "path": "src/shopflow/domain/contracts.py",
     "line": 47,
     "endLine": 48,
-    "hash": "b56a80f2e5e5",
+    "hash": "f1b4b2995a81",
     "kind": "interface",
     "bases": [],
     "metrics": {
@@ -265,7 +265,7 @@
     "path": "src/shopflow/domain/contracts.py",
     "line": 105,
     "endLine": 106,
-    "hash": "62032a2644b8",
+    "hash": "7a58543054cd",
     "kind": "interface",
     "bases": [],
     "metrics": {
@@ -310,7 +310,7 @@
     "path": "src/shopflow/domain/contracts.py",
     "line": 95,
     "endLine": 98,
-    "hash": "7e48555b04dc",
+    "hash": "f4944552616b",
     "kind": "interface",
     "bases": [],
     "metrics": {
@@ -459,7 +459,7 @@
     "path": "src/shopflow/domain/contracts.py",
     "line": 35,
     "endLine": 38,
-    "hash": "47d33d7df1ff",
+    "hash": "500038084ca9",
     "kind": "interface",
     "bases": [],
     "metrics": {
@@ -510,7 +510,7 @@
     "path": "src/shopflow/domain/contracts.py",
     "line": 41,
     "endLine": 44,
-    "hash": "964a6694cda2",
+    "hash": "7efe10e1f23e",
     "kind": "interface",
     "bases": [],
     "metrics": {
@@ -757,7 +757,7 @@
     "path": "src/shopflow/domain/contracts.py",
     "line": 109,
     "endLine": 110,
-    "hash": "a588c9a63611",
+    "hash": "28ad13a74372",
     "kind": "interface",
     "bases": [],
     "metrics": {
@@ -802,7 +802,7 @@
     "path": "src/shopflow/domain/contracts.py",
     "line": 21,
     "endLine": 26,
-    "hash": "633b1e6a1b8e",
+    "hash": "b64aaf7a1fad",
     "kind": "interface",
     "bases": [],
     "metrics": {
@@ -855,7 +855,7 @@
     "path": "src/shopflow/domain/contracts.py",
     "line": 70,
     "endLine": 75,
-    "hash": "a0db192b3c01",
+    "hash": "6443a94d668e",
     "kind": "interface",
     "bases": [],
     "metrics": {
@@ -1121,7 +1121,7 @@
     "path": "src/shopflow/domain/inventory_service.py",
     "line": 9,
     "endLine": 27,
-    "hash": "a5f971adecb5",
+    "hash": "f9a1140069e1",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1176,7 +1176,7 @@
     "path": "src/shopflow/domain/notification_service.py",
     "line": 8,
     "endLine": 30,
-    "hash": "932171595457",
+    "hash": "398e8c22dbd1",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1233,7 +1233,7 @@
     "path": "src/shopflow/domain/payment_service.py",
     "line": 11,
     "endLine": 37,
-    "hash": "108b54a5998e",
+    "hash": "4990079af92a",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1292,7 +1292,7 @@
     "path": "src/shopflow/domain/pricing_service.py",
     "line": 16,
     "endLine": 40,
-    "hash": "d96055ef06c4",
+    "hash": "2aaad7feb696",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1391,7 +1391,7 @@
     "path": "src/shopflow/dto/order_dto.py",
     "line": 26,
     "endLine": 39,
-    "hash": "34ef855e7247",
+    "hash": "aa31bba190a1",
     "kind": "dataclass",
     "bases": [],
     "metrics": {
@@ -1491,7 +1491,7 @@
     "path": "src/shopflow/infrastructure/audit_log.py",
     "line": 7,
     "endLine": 16,
-    "hash": "fd300787d8fb",
+    "hash": "83fffa72397a",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1536,7 +1536,7 @@
     "path": "src/shopflow/infrastructure/notifications.py",
     "line": 7,
     "endLine": 16,
-    "hash": "e0dc9aab6fc8",
+    "hash": "e5ad32402c30",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1581,7 +1581,7 @@
     "path": "src/shopflow/infrastructure/notifications.py",
     "line": 19,
     "endLine": 28,
-    "hash": "32551da9058c",
+    "hash": "e4eaf05d05a9",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1626,7 +1626,7 @@
     "path": "src/shopflow/infrastructure/payment_gateway.py",
     "line": 16,
     "endLine": 32,
-    "hash": "17da441dd0e7",
+    "hash": "bfd831071976",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1716,7 +1716,7 @@
     "path": "src/shopflow/infrastructure/persistence.py",
     "line": 25,
     "endLine": 38,
-    "hash": "301fdade4fcc",
+    "hash": "f8764903dab5",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1767,7 +1767,7 @@
     "path": "src/shopflow/infrastructure/persistence.py",
     "line": 41,
     "endLine": 59,
-    "hash": "112bfd36c40d",
+    "hash": "a33d36e09605",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1818,7 +1818,7 @@
     "path": "src/shopflow/infrastructure/persistence.py",
     "line": 62,
     "endLine": 91,
-    "hash": "127f8d1cce39",
+    "hash": "e4d5dd9639c5",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1876,7 +1876,7 @@
     "path": "src/shopflow/reporting/exporters.py",
     "line": 17,
     "endLine": 69,
-    "hash": "d0ede64eb891",
+    "hash": "aafa6cbcca92",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -1945,7 +1945,7 @@
     "path": "src/shopflow/reporting/exporters.py",
     "line": 72,
     "endLine": 104,
-    "hash": "2a6850d1ed1c",
+    "hash": "38e9dc534ace",
     "kind": "class",
     "bases": [
      "shopflow.reporting.exporters.BaseReportExporter"
@@ -2026,7 +2026,7 @@
     "path": "src/shopflow/reporting/exporters.py",
     "line": 107,
     "endLine": 163,
-    "hash": "19c0bda2a55e",
+    "hash": "3264e1f0ecef",
     "kind": "class",
     "bases": [
      "shopflow.reporting.exporters.CsvReportExporter"
@@ -2119,7 +2119,7 @@
     "path": "src/shopflow/services/fraud.py",
     "line": 8,
     "endLine": 21,
-    "hash": "9fc8f9341d0e",
+    "hash": "bf983ceadac9",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -2164,7 +2164,7 @@
     "path": "src/shopflow/services/invoice.py",
     "line": 7,
     "endLine": 25,
-    "hash": "85cfae2c7714",
+    "hash": "5034c2c34b87",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -2215,7 +2215,7 @@
     "path": "src/shopflow/services/pricing.py",
     "line": 38,
     "endLine": 54,
-    "hash": "9255843362e3",
+    "hash": "cdbd4e4348de",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -2260,7 +2260,7 @@
     "path": "src/shopflow/services/pricing.py",
     "line": 28,
     "endLine": 35,
-    "hash": "692d9e319901",
+    "hash": "ea3b1ed309d8",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -2303,7 +2303,7 @@
     "path": "src/shopflow/services/pricing.py",
     "line": 14,
     "endLine": 25,
-    "hash": "40a5265b9370",
+    "hash": "bf96292da5c4",
     "kind": "class",
     "bases": [],
     "metrics": {
@@ -2348,7 +2348,7 @@
     "path": "src/shopflow/services/shipping.py",
     "line": 13,
     "endLine": 21,
-    "hash": "b7d5a6c56556",
+    "hash": "7897a0768a0d",
     "kind": "class",
     "bases": [],
     "metrics": {
