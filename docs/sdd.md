@@ -72,47 +72,50 @@ UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 Правило залежностей: **domain** знає лише `contracts.py` і `dto`; конкретні класи інфраструктури та сторонніх
 сервісів зв'язує один composition root — `bootstrap.py` ([ADR-0002](architecture/adr/0002-protocol-contracts-and-constructor-di.md)).
 
-| Шар | Модуль | Відповідальність | Ключові класи / функції |
-|---|---|---|---|
-| Composition root | `bootstrap.py` | збирає граф об'єктів, стабільний фасад для тестів і демо | `build_application`, `quote`, `place_order`, `refund`, `invoice`, `sales_report` |
-| Demo | `__main__.py` | демо-прогін `python -m shopflow` | — |
-| Domain | `checkout_service.py` | координатор сценаріїв «оформити» / «повернути» | `CheckoutService` |
-| Domain | `pricing_service.py` | ціна: валюта, знижка, ПДВ, доставка | `PricingService`, `estimate_shipping` |
-| Domain | `inventory_service.py` | перевірка наявності і резерв складу | `InventoryService` |
-| Domain | `payment_service.py` | оплата / повернення з антифродом | `PaymentService` |
-| Domain | `notification_service.py` | e-mail з документом + SMS | `NotificationService` |
-| Domain | `contracts.py` | 18 контрактів `typing.Protocol` (точки інверсії) | `PriceCalculator`, `PaymentProcessor`, `OrderRepository`, … |
-| Domain | `errors.py` | доменні винятки | `OutOfStockError`, `PaymentDeclinedError`, `OrderNotFoundError`, `UnknownCustomerError` |
-| DTO | `order_dto.py` | об'єкти перенесення даних | `OrderDTO`, `OrderLineDTO`, `CustomerDTO` |
-| Infrastructure | `persistence.py` | SQLite-репозиторії | `SqliteOrderRepository`, `CustomerRepository`, `InventoryRepository` |
-| Infrastructure | `payment_gateway.py` | sandbox-шлюз еквайрингу | `CardPaymentGateway`, `PaymentResult` |
-| Infrastructure | `notifications.py` | sandbox-канали (outbox) | `EmailSender`, `SmsSender` |
-| Infrastructure | `audit_log.py` | журнал бізнес-подій | `AuditLogger` |
-| Third-party adapters | `pricing.py` | ПДВ, промокоди, курси валют | `TaxCalculator`, `DiscountEngine`, `CurrencyConverter` |
-| Third-party adapters | `shipping.py` | тарифи доставки | `ShippingRateService` |
-| Third-party adapters | `fraud.py` | антифрод-ліміти | `FraudChecker` |
-| Third-party adapters | `invoice.py` | рахунки-фактури і кредит-ноти | `InvoiceRenderer` |
-| Reporting | `sales_report.py` | звіт продажів (композиція) | `SalesReportExporter`, `SalesLedger` |
-| Reporting | `table_renderer.py` | рендеринг таблиць | `TableRenderer` (контракт), `CsvTableRenderer` |
-| Utils | `money.py` | банківське округлення до копійки | `money()` |
+| Шар | Модуль | Відповідальність | Ключові класи / функції | Взаємодіє з |
+|---|---|---|---|---|
+| Composition root | `bootstrap.py` | збирає граф об'єктів, стабільний фасад для тестів і демо | `build_application`, `quote`, `place_order`, `refund`, `invoice`, `sales_report` | створює всі сервіси домену, інфраструктуру й адаптери; викликається з `tests/`, `__main__.py` |
+| Demo | `__main__.py` | демо-прогін `python -m shopflow` | — | `bootstrap.py` |
+| Domain | `checkout_service.py` | координатор сценаріїв «оформити» / «повернути» | `CheckoutService` | через контракти: `pricing_service.py`, `inventory_service.py`, `payment_service.py`, `notification_service.py`, `persistence.py`, `audit_log.py` |
+| Domain | `pricing_service.py` | ціна: валюта, знижка, ПДВ, доставка | `PricingService`, `estimate_shipping` | `pricing.py`, `shipping.py` (через контракти), `money.py` |
+| Domain | `inventory_service.py` | перевірка наявності і резерв складу | `InventoryService` | `persistence.py` (`StockStore`), `errors.py` |
+| Domain | `payment_service.py` | оплата / повернення з антифродом | `PaymentService` | `payment_gateway.py`, `fraud.py`, `pricing.py` (курси), `audit_log.py`, `errors.py` |
+| Domain | `notification_service.py` | e-mail з документом + SMS | `NotificationService` | `persistence.py` (клієнти), `notifications.py`, `invoice.py` |
+| Domain | `contracts.py` | 18 контрактів `typing.Protocol` (точки інверсії) | `PriceCalculator`, `PaymentProcessor`, `OrderRepository`, … | використовують сервіси домену; реалізують infrastructure / services |
+| Domain | `errors.py` | доменні винятки | `OutOfStockError`, `PaymentDeclinedError`, `OrderNotFoundError`, `UnknownCustomerError` | кидають домен і `persistence.py`; перевіряють `tests/` |
+| DTO | `order_dto.py` | об'єкти перенесення даних | `OrderDTO`, `OrderLineDTO`, `CustomerDTO` | усі шари |
+| Infrastructure | `persistence.py` | SQLite-репозиторії | `SqliteOrderRepository`, `CustomerRepository`, `InventoryRepository` | контейнер **Order DB**; `checkout_service.py`, `inventory_service.py`, `notification_service.py` |
+| Infrastructure | `payment_gateway.py` | sandbox-шлюз еквайрингу | `CardPaymentGateway`, `PaymentResult` | `payment_service.py` |
+| Infrastructure | `notifications.py` | sandbox-канали (outbox) | `EmailSender`, `SmsSender` | `notification_service.py` |
+| Infrastructure | `audit_log.py` | журнал бізнес-подій | `AuditLogger` | `checkout_service.py`, `payment_service.py` |
+| Third-party adapters | `pricing.py` | ПДВ, промокоди, курси валют | `TaxCalculator`, `DiscountEngine`, `CurrencyConverter` | `pricing_service.py`, `payment_service.py`, `money.py` |
+| Third-party adapters | `shipping.py` | тарифи доставки | `ShippingRateService` | `pricing_service.py`, `money.py` |
+| Third-party adapters | `fraud.py` | антифрод-ліміти | `FraudChecker` | `payment_service.py` |
+| Third-party adapters | `invoice.py` | рахунки-фактури і кредит-ноти | `InvoiceRenderer` | `notification_service.py`, `bootstrap.invoice` |
+| Reporting | `sales_report.py` | звіт продажів (композиція) | `SalesReportExporter`, `SalesLedger` | `table_renderer.py`, `order_dto.py`; викликається `bootstrap.sales_report` |
+| Reporting | `table_renderer.py` | рендеринг таблиць | `TableRenderer` (контракт), `CsvTableRenderer` | `sales_report.py` |
+| Utils | `money.py` | банківське округлення до копійки | `money()` | `pricing_service.py`, `pricing.py`, `shipping.py` |
+
+Розгортання ShopFlow: бібліотека, що працює в процесі тестів, сканера чи демо (окремого сервісу немає),
+БД — SQLite `:memory:` ([ISD §1, §4](isd.md)).
 
 ### 3.2 ooaudit і точки входу
 
-| Компонент | Модуль | Відповідальність |
-|---|---|---|
-| Pipeline runner | `main.py` | один клік: сервер → скан → REST-звіт → топ-5 hotspots → сторінка Hotspots; `--strict` для CI |
-| Server launcher | `metric_server.py` | лише сервер метрик (аналог `docker run sonarqube`); теж відновлює історію при старті |
-| Scanner CLI | `sonar_scanner.py` | аналог `sonar-scanner`, параметри `-Dkey=value` |
-| Client CLI | `fetch_metrics.py` | видобуток метрик через Web API, архів знімків `--snapshot` |
-| Analyzer | `analysis.py` | AST-модель проєкту і `MetricsEngine`: CK (WMC, CBO, RFC, LCOM\*, LCOM4, DIT, NOC), MOOD, Лоренц–Кід, DSM |
-| Scanner core | `scanner.py` | читає `sonar-project.properties`, запускає unittest, надсилає звіт |
-| Store | `store.py` | `AnalysisStore`: збереження аналізів, міри файлів/каталогів/проєкту, New Code, Quality Gate |
-| HTTP API | `server.py` | маршрутизація `api_<verb>_<path>`, автентифікація токеном, формат помилок SonarQube; `restore_archive()` при старті |
-| Hotspots | `hotspots.py` | ризик-рейтинг `risk = WMC × CBO × (1 + LCOM*)`, рівні HIGH ≥ 300 / MEDIUM ≥ 100 / LOW, правила антипатернів (God Object, Inheritance Hell, Fragile base) |
-| Dashboard | `dashboard.py` | HTML-сторінки: Overview, Hotspots, Coupling Matrix, Classes, Inheritance, Activity |
-| REST client | `client.py` | `SonarApi`: GET/POST, збереження сирого JSON, таблиці |
-| Utilities | `util.py` | `.properties` + змінні `SONAR_*`, `OOAUDIT_PORT` / `OOAUDIT_DATA_DIR`, git-метадані, запуск unittest |
-| Doc gate | `tools/doc_audit.py` | Documentation as Code: метрики актуальності документації, структурні перевірки |
+| Компонент | Модуль | Відповідальність | Взаємодіє з | Розгортання (ISD) |
+|---|---|---|---|---|
+| Pipeline runner | `main.py` | один клік: сервер → скан → REST-звіт → топ-5 hotspots → сторінка Hotspots; `--strict` для CI | `server.py` (старт у фоні), `scanner.py`, `client.py`, `util.py` | [§5.1](isd.md), [§6](isd.md) |
+| Server launcher | `metric_server.py` | лише сервер метрик (аналог `docker run sonarqube`); теж відновлює історію при старті | `server.py`, `util.py` | [§3.2](isd.md), [§5.1](isd.md) |
+| Scanner CLI | `sonar_scanner.py` | аналог `sonar-scanner`, параметри `-Dkey=value` | `scanner.py` | [§3.2](isd.md) |
+| Client CLI | `fetch_metrics.py` | видобуток метрик через Web API, архів знімків `--snapshot` | `client.py`, `util.py` | [§3.2](isd.md), [§8](isd.md) |
+| Analyzer | `analysis.py` | AST-модель проєкту і `MetricsEngine`: CK (WMC, CBO, RFC, LCOM\*, LCOM4, DIT, NOC), MOOD, Лоренц–Кід, DSM, відбитки класів | викликається `scanner.py`; читає `src/shopflow` | у процесі сканера, [§1](isd.md) |
+| Scanner core | `scanner.py` | читає `sonar-project.properties`, запускає unittest, надсилає звіт | `analysis.py`, `util.py`; HTTP → `server.py` (`POST /api/ce/submit`) | [§5.1, крок 4](isd.md) |
+| Store | `store.py` | `AnalysisStore`: збереження аналізів, міри файлів/каталогів/проєкту, New Code, Quality Gate | використовується `server.py`; файли **Analysis store** | [§4](isd.md), [§8](isd.md) |
+| HTTP API | `server.py` | маршрутизація `api_<verb>_<path>`, автентифікація токеном, формат помилок SonarQube; `restore_archive()` при старті | `store.py`, `hotspots.py`, `dashboard.py`; читає `reports/analyses` | [§1](isd.md), [§5.1](isd.md), [§7](isd.md) |
+| Hotspots | `hotspots.py` | ризик-рейтинг `risk = WMC × CBO × (1 + LCOM*)`, рівні HIGH ≥ 300 / MEDIUM ≥ 100 / LOW, правила антипатернів (God Object, Inheritance Hell, Fragile base) | використовується `server.py`, `dashboard.py` | [§7](isd.md) (моніторинг) |
+| Dashboard | `dashboard.py` | HTML-сторінки: Overview, Hotspots, Coupling Matrix, Classes, Inheritance, Activity | `store.py` (через сервер), `hotspots.py`; браузер користувача | [§1](isd.md), [§7](isd.md) |
+| REST client | `client.py` | `SonarApi`: GET/POST, збереження сирого JSON, таблиці | HTTP → `server.py` | [§3.1](isd.md) (`SONAR_*`) |
+| Utilities | `util.py` | `.properties` + змінні `SONAR_*`, `OOAUDIT_PORT` / `OOAUDIT_DATA_DIR`, git-метадані, запуск unittest | усі точки входу, `scanner.py` | [§3.1](isd.md) |
+| Doc gate | `tools/doc_audit.py` | Documentation as Code: метрики актуальності документації, структурні перевірки | git CLI, `docs/doc_registry.json`, `docs/maintenance.md` | [§6](isd.md) (Documentation gate) |
 
 ## 4. Послідовність аналізу
 

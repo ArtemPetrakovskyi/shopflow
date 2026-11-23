@@ -70,3 +70,5 @@
 | 2026-11-23 | усі документи паспорта | первинне створення / інвентаризація | `af04727`, `4b2147b`, `c73ce56` |
 | 2026-11-23 | README.md, docs/sdd.md (SDD), docs/isd.md (ISD), curl_requests.ps1, docstrings `main.py` / `server.py` | позачерговий: `DRIFT` після коду Hotspots, `OOAUDIT_*`, автовідновлення історії сервером (`62f2033`) | `docs(maintenance): restore documentation currency, PASS` |
 | 2026-11-23 | docs/handover.md (Handover Package) | створення пакета передачі, вердикт Always Ready to Handover | `docs(handover): …` |
+| 2026-11-23 | ADR-0001 metric server | відкат правки з `c7e5740`: ADR не переписуються заднім числом (лише статус `Superseded`) | `docs(architecture): …` |
+| 2026-11-23 | docs/sdd.md (SDD), docs/handover.md | позачерговий: «Взаємодіє з» і посилання на ISD для кожного компонента; Bus Factor за компонентами | `docs(architecture): …` |
