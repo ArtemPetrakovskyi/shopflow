@@ -40,6 +40,15 @@ def data_dir(root: Path) -> Path:
     return Path(os.environ.get("OOAUDIT_DATA_DIR") or root / ".metric-server")
 
 
+DEFAULT_CORS_ORIGINS = "http://127.0.0.1:8000,http://localhost:8000,https://artempetrakovskyi.github.io"
+
+
+def cors_origins() -> set:
+    """Origins, яким дозволено викликати Web API з браузера (Swagger UI «Try it out»): OOAUDIT_CORS_ORIGINS через кому."""
+    raw = os.environ.get("OOAUDIT_CORS_ORIGINS") or DEFAULT_CORS_ORIGINS
+    return {o.strip().rstrip("/") for o in raw.split(",") if o.strip()}
+
+
 def force_utf8_stdout() -> None:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):

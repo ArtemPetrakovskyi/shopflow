@@ -14,7 +14,15 @@ tags: [developer]
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-11-23
+
 ### Added
+
+- API-first контракт `docs/api/openapi.yaml` (OpenAPI 3.0.3) для 5 маршрутів, зокрема `GET /api/ooaudit/hotspots`;
+  правила Spectral `.spectral.yaml`; інтерактивна довідка Swagger UI; Python SDK через OpenAPI Generator;
+  довідник коду з docstring-ів (mkdocstrings); ADR-0007.
+- CORS для браузерних клієнтів (`OOAUDIT_CORS_ORIGINS`), preflight `OPTIONS`.
+- `GET /api/system/status` повертає версію API 1.5.0 (= `info.version` контракту).
 
 - База знань Documentation as Code: піраміда README → Developer → API → Architecture на MkDocs Material,
   паспорти front matter (`owner`, `status`, `review_date`), `.github/CODEOWNERS`, граф знань Obsidian.

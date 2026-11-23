@@ -12,10 +12,10 @@ tags: [ops, architecture]
 
 | Поле | Значення |
 |---|---|
-| Версія | 1.1 (OOAUDIT_PORT / OOAUDIT_DATA_DIR, сервер сам відновлює історію) |
+| Версія | 1.2 (OOAUDIT_CORS_ORIGINS для Swagger UI) |
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
-| Звірено з кодом | 2026-11-23 (коміт `62f2033`) |
+| Звірено з кодом | 2026-11-23 (ЛР11: API-first контракт) |
 | Регламент | [Супровід документації](../developer/documentation-maintenance.md) · review_date у front matter |
 | Аудиторія | DevOps, розробники, QA |
 | Пов'язані документи | [SDD — внутрішня будова](sdd.md) · [ADR-0001](adr/0001-local-sonarqube-compatible-metric-server.md) · [Головна](../index.md) |
@@ -64,6 +64,7 @@ flowchart LR
 | Змінна | Хто читає | Типове значення | dev | test (CI) | prod |
 |---|---|---|---|---|---|
 | `SONAR_HOST_URL` | `ooaudit/util.py` → `sonar_scanner.py`, `fetch_metrics.py` | `sonar.host.url` з `sonar-project.properties` | не задається | не задається | не задається |
+| `OOAUDIT_CORS_ORIGINS` | `ooaudit/util.py` → `ooaudit/server.py` (CORS) | `http://127.0.0.1:8000,http://localhost:8000,https://artempetrakovskyi.github.io` | не задається | не задається | origins внутрішнього порталу документації |
 | `SONAR_TOKEN` (секрет) | `ooaudit/util.py` → усі точки входу; сервер приймає саме цей токен | `sonar.token` з `sonar-project.properties` | не задається | `${{ secrets.SONAR_TOKEN }}` | задається адміністратором стенда |
 | `OOAUDIT_PORT` | `ooaudit/util.py` → `main.py`, `metric_server.py` (типове значення `--port`) | `9000` | не задається (або `9100`, якщо порт зайнятий) | не задається | порт стенда |
 | `OOAUDIT_DATA_DIR` | `ooaudit/util.py` → `main.py`, `metric_server.py` (типове значення `--data`) | `<корінь проєкту>/.metric-server` | не задається | не задається (ефемерний runner) | каталог поза робочою копією, щоб `git clean` не стер історію |

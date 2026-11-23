@@ -11,3 +11,4 @@ site/
 sdk-client/
 .obsidian/workspace*.json
 .obsidian/cache
+.schemathesis/

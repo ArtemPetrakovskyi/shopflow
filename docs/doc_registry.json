@@ -16,12 +16,7 @@
    "gaps": [],
    "owner": "Artem Petrakovskyi",
    "covers": [
-    "main.py",
-    "metric_server.py",
-    "sonar_scanner.py",
-    "fetch_metrics.py",
-    "ooaudit/server.py",
-    "src/shopflow/bootstrap.py"
+    "main.py"
    ],
    "consumers": [
     "точка входу репозиторію (GitHub)",
@@ -248,7 +243,7 @@
    ],
    "owner": "Artem Petrakovskyi",
    "covers": [
-    "ooaudit/server.py"
+    "docs/api/openapi.yaml"
    ],
    "consumers": [
     "curl-запити Завдання 1 ЛР8"
@@ -532,12 +527,13 @@
    "regime": true
   },
   {
-   "name": "ADR-0003…0006 (docs/architecture/adr)",
+   "name": "ADR-0003…0007 (docs/architecture/adr)",
    "paths": [
     "docs/architecture/adr/0003-review-cycles-in-maintenance-table.md",
     "docs/architecture/adr/0004-document-passport-in-front-matter.md",
     "docs/architecture/adr/0005-mkdocs-material-github-pages.md",
-    "docs/architecture/adr/0006-versioned-site-with-mike.md"
+    "docs/architecture/adr/0006-versioned-site-with-mike.md",
+    "docs/architecture/adr/0007-api-first-openapi-contract.md"
    ],
    "kind": "product",
    "category": "architectural",
@@ -575,6 +571,58 @@
    "verdict": "update",
    "regime": true,
    "review_date": "2027-02-21"
+  },
+  {
+   "name": "Контракт API (docs/api/openapi.yaml)",
+   "paths": [
+    "docs/api/openapi.yaml",
+    ".spectral.yaml"
+   ],
+   "kind": "product",
+   "category": "technical",
+   "audiences": [
+    "інтегратори",
+    "QA",
+    "розробники"
+   ],
+   "gaps": [],
+   "owner": "Artem Petrakovskyi",
+   "covers": [
+    "ooaudit/server.py"
+   ],
+   "consumers": [
+    "Swagger UI (docs/api/reference.md)",
+    "OpenAPI Generator (SDK)",
+    "Schemathesis",
+    "tests/test_openapi_contract.py"
+   ],
+   "verdict": "update",
+   "regime": true,
+   "review_date": "2027-02-21"
+  },
+  {
+   "name": "Сторінки API (docs/api, docs/reference)",
+   "paths": [
+    "docs/api/index.md",
+    "docs/api/reference.md",
+    "docs/api/sdk.md",
+    "docs/api/contract-testing.md",
+    "docs/reference"
+   ],
+   "kind": "product",
+   "category": "technical",
+   "audiences": [
+    "інтегратори",
+    "QA"
+   ],
+   "gaps": [],
+   "owner": "Artem Petrakovskyi",
+   "covers": [],
+   "consumers": [
+    "сайт бази знань"
+   ],
+   "verdict": "update",
+   "regime": true
   }
  ],
  "audience_matrix": [

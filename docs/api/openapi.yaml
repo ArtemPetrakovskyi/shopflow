@@ -1,0 +1,654 @@
+# API-first контракт сервера метрик ooaudit — єдине джерело істини (ADR-0007):
+#   довідка Swagger UI (docs/api/reference.md) рендериться з цього файлу, SDK генерує OpenAPI Generator,
+#   Spectral (.spectral.yaml) перевіряє якість, Schemathesis — відповідність живому коду.
+# Зміна маршруту чи формату відповіді = зміна цього файлу + info.version за SemVer + docs/changelog.md.
+openapi: 3.0.3
+info:
+  title: ooaudit Metric Server Web API
+  version: 1.5.0
+  description: |
+    SonarQube-сумісна підмножина Web API сервера метрик ooaudit (CK, MOOD, Лоренц–Кід) і розширення
+    `/api/ooaudit/*`. Сервер запускається локально: `python metric_server.py` (порт 9000, змінна `OOAUDIT_PORT`).
+
+    **Автентифікація:** HTTP Basic, токен як ім'я користувача і порожній пароль (`curl -u TOKEN: …`).
+    Локальний демо-токен — `sonar.token` у `sonar-project.properties`; поза localhost — змінна `SONAR_TOKEN`.
+
+    **Помилки** всіх маршрутів мають одну схему `Error`: `{"errors": [{"msg": "…"}]}`.
+  contact:
+    name: Artem Petrakovskyi
+    url: https://github.com/ArtemPetrakovskyi/shopflow
+servers:
+  - url: http://localhost:9000
+    description: Локальний сервер метрик (python metric_server.py)
+tags:
+  - name: system
+    description: Стан сервера
+  - name: quality-gates
+    description: Quality Gate ООП-дизайну на New Code
+  - name: measures
+    description: Метрики компонентів (проєкт, каталог, файл, клас)
+  - name: analyses
+    description: Історія аналізів
+  - name: ooaudit
+    description: Розширення ooaudit, яких немає в SonarQube
+security:
+  - tokenAuth: []
+
+paths:
+  /api/system/status:
+    get:
+      operationId: getSystemStatus
+      tags: [system]
+      summary: Стан сервера (health check)
+      description: Публічний маршрут без токена. Повертає версію API і статус `UP`, коли сервер готовий приймати аналізи.
+      security: []
+      responses:
+        "200":
+          description: Сервер працює
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemStatus"
+              example:
+                id: OOAUDIT-LAB8
+                version: 1.5.0
+                status: UP
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/qualitygates/project_status:
+    get:
+      operationId: getQualityGateStatus
+      tags: [quality-gates]
+      summary: Статус Quality Gate проєкту або аналізу
+      description: |
+        Повертає статус gate «Lab8 OO Design Way» для останнього аналізу проєкту (`projectKey`) або для конкретного
+        аналізу (`analysisId`). Потрібен рівно один із параметрів. Умови: CBO ≤ 8, LCOM* ≤ 0.2, DIT ≤ 2, NMO = 0
+        на New Code, 0 помилок тестів.
+      parameters:
+        - name: projectKey
+          in: query
+          description: Ключ проєкту з `sonar-project.properties`
+          schema:
+            type: string
+            minLength: 1
+          example: shopflow-lab8
+        - name: analysisId
+          in: query
+          description: Ідентифікатор аналізу з `GET /api/project_analyses/search`
+          schema:
+            type: string
+            minLength: 1
+          example: A0D5AE99B5A5C4AC9B8F
+      responses:
+        "200":
+          description: Статус gate і перевірені умови
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QualityGateResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/measures/component:
+    get:
+      operationId: getComponentMeasures
+      tags: [measures]
+      summary: Метрики одного компонента
+      description: |
+        Метрики проєкту (`TRK`), каталогу (`DIR`), файлу (`FIL`) або класу (`CLA`) з останнього аналізу.
+        Ключ компонента: `проєкт`, `проєкт:шлях/каталогу`, `проєкт:шлях/файл.py`, `проєкт:шлях/файл.py::Клас`.
+        Метрики з префіксом `new_` повертаються в полі `period` (New Code).
+      parameters:
+        - name: component
+          in: query
+          required: true
+          description: Ключ компонента
+          schema:
+            type: string
+            minLength: 1
+          example: shopflow-lab8:src/shopflow/domain/checkout_service.py
+        - name: metricKeys
+          in: query
+          required: true
+          description: Ключі метрик через кому (перелік — `GET /api/metrics/search`)
+          schema:
+            type: string
+            pattern: "^[a-z0-9_]+(,[a-z0-9_]+)*$"
+          example: coupling_between_objects,cohesion_in_methods,dit
+        - name: additionalFields
+          in: query
+          description: Додати описи метрик (`metrics`) і період New Code (`period`)
+          schema:
+            type: string
+            enum: [metrics, period, "metrics,period"]
+          example: "metrics,period"
+      responses:
+        "200":
+          description: Компонент і значення метрик
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComponentMeasuresResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/project_analyses/search:
+    get:
+      operationId: searchProjectAnalyses
+      tags: [analyses]
+      summary: Історія аналізів проєкту
+      description: Аналізи від найновішого до найстарішого з подіями (мітка стану BASELINE / FAIL / PASS і результат gate).
+      parameters:
+        - name: project
+          in: query
+          required: true
+          description: Ключ проєкту
+          schema:
+            type: string
+            minLength: 1
+          example: shopflow-lab8
+      responses:
+        "200":
+          description: Сторінка історії аналізів
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectAnalysesResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+  /api/ooaudit/hotspots:
+    get:
+      operationId: getDesignHotspots
+      tags: [ooaudit]
+      summary: Ризик-рейтинг класів (design hotspots)
+      description: |
+        Класи аналізу за спаданням ризику `risk = WMC × CBO × (1 + LCOM*)`: HIGH ≥ 300, MEDIUM ≥ 100, LOW < 100,
+        плюс правила антипатернів (God Object, Inheritance Hell, Fragile base). Маршрут додано в ЛР10.
+      parameters:
+        - name: project
+          in: query
+          required: true
+          description: Ключ проєкту
+          schema:
+            type: string
+            minLength: 1
+          example: shopflow-lab8
+        - name: top
+          in: query
+          description: Скільки класів повернути
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
+          example: 5
+        - name: analysisId
+          in: query
+          description: Аналіз (за замовчуванням — останній)
+          schema:
+            type: string
+            minLength: 1
+          example: A0D5AE99B5A5C4AC9B8F
+      responses:
+        "200":
+          description: Рейтинг класів
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HotspotsResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "500":
+          $ref: "#/components/responses/InternalError"
+
+components:
+  securitySchemes:
+    tokenAuth:
+      type: http
+      scheme: basic
+      description: Токен Web API як ім'я користувача, пароль порожній
+
+  responses:
+    BadRequest:
+      description: Відсутній або некоректний параметр
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            errors:
+              - msg: The 'component' parameter is missing
+    Unauthorized:
+      description: Немає або невірний токен
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            errors:
+              - msg: Authentication is required
+    NotFound:
+      description: Невідомий проєкт, компонент, аналіз або ключ метрики
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            errors:
+              - msg: Component key 'unknown' not found
+    InternalError:
+      description: Внутрішня помилка сервера
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            errors:
+              - msg: "RuntimeError: unexpected state"
+
+  schemas:
+    Error:
+      type: object
+      description: Єдина схема помилки для всіх маршрутів (формат SonarQube)
+      required: [errors]
+      properties:
+        errors:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [msg]
+            properties:
+              msg:
+                type: string
+      example:
+        errors:
+          - msg: The 'project' parameter is missing
+
+    SystemStatus:
+      type: object
+      required: [id, version, status]
+      properties:
+        id:
+          type: string
+        version:
+          type: string
+          description: Версія API за SemVer (= info.version цього контракту)
+          pattern: "^\\d+\\.\\d+\\.\\d+$"
+        status:
+          type: string
+          enum: [UP, DOWN, STARTING]
+      example:
+        id: OOAUDIT-LAB8
+        version: 1.5.0
+        status: UP
+
+    Period:
+      type: object
+      description: Еталон New Code — останній BASELINE-аналіз
+      required: [mode, date, parameter]
+      properties:
+        mode:
+          type: string
+          enum: [SPECIFIC_ANALYSIS]
+        date:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{4}$"
+        parameter:
+          type: string
+      example:
+        mode: SPECIFIC_ANALYSIS
+        date: "2026-11-15T14:20:47+0200"
+        parameter: A1A28144E7578472B8AE
+
+    QualityGateCondition:
+      type: object
+      required: [status, metricKey, comparator, errorThreshold, actualValue]
+      properties:
+        status:
+          type: string
+          enum: [OK, ERROR]
+        metricKey:
+          type: string
+        comparator:
+          type: string
+          enum: [GT, LT]
+        errorThreshold:
+          type: string
+        actualValue:
+          type: string
+      example:
+        status: OK
+        metricKey: new_coupling_between_objects
+        comparator: GT
+        errorThreshold: "8"
+        actualValue: "2"
+
+    QualityGateResponse:
+      type: object
+      required: [projectStatus]
+      properties:
+        projectStatus:
+          type: object
+          required: [status, conditions, ignoredConditions]
+          properties:
+            status:
+              type: string
+              enum: [OK, ERROR]
+            conditions:
+              type: array
+              items:
+                $ref: "#/components/schemas/QualityGateCondition"
+            ignoredConditions:
+              type: boolean
+            period:
+              $ref: "#/components/schemas/Period"
+      example:
+        projectStatus:
+          status: OK
+          conditions:
+            - status: OK
+              metricKey: new_coupling_between_objects
+              comparator: GT
+              errorThreshold: "8"
+              actualValue: "2"
+          ignoredConditions: false
+
+    Measure:
+      type: object
+      required: [metric]
+      properties:
+        metric:
+          type: string
+        value:
+          type: string
+          description: Значення для всього коду (для метрик `new_*` відсутнє)
+        bestValue:
+          type: boolean
+        period:
+          type: object
+          description: Значення на New Code (лише для метрик `new_*`)
+          required: [index, value]
+          properties:
+            index:
+              type: integer
+            value:
+              type: string
+            bestValue:
+              type: boolean
+      example:
+        metric: coupling_between_objects
+        value: "7"
+        bestValue: false
+
+    Component:
+      type: object
+      required: [key, name, qualifier, measures]
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        qualifier:
+          type: string
+          enum: [TRK, DIR, FIL, CLA]
+        path:
+          type: string
+        language:
+          type: string
+          enum: [py]
+        line:
+          type: integer
+        measures:
+          type: array
+          items:
+            $ref: "#/components/schemas/Measure"
+      example:
+        key: shopflow-lab8:src/shopflow/domain/checkout_service.py
+        name: checkout_service.py
+        qualifier: FIL
+        path: src/shopflow/domain/checkout_service.py
+        language: py
+        measures:
+          - metric: coupling_between_objects
+            value: "7"
+            bestValue: false
+
+    MetricDefinition:
+      type: object
+      required: [key, name, description, domain, type, higherValuesAreBetter, qualitative, hidden]
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        domain:
+          type: string
+        type:
+          type: string
+          enum: [INT, FLOAT, PERCENT, LEVEL, DATA]
+        higherValuesAreBetter:
+          type: boolean
+        qualitative:
+          type: boolean
+        hidden:
+          type: boolean
+      example:
+        key: coupling_between_objects
+        name: Coupling Between Objects
+        description: CK CBO = |Ca U Ce|
+        domain: OO Design (CK)
+        type: INT
+        higherValuesAreBetter: false
+        qualitative: true
+        hidden: false
+
+    ComponentMeasuresResponse:
+      type: object
+      required: [component]
+      properties:
+        component:
+          $ref: "#/components/schemas/Component"
+        metrics:
+          type: array
+          items:
+            $ref: "#/components/schemas/MetricDefinition"
+        period:
+          $ref: "#/components/schemas/Period"
+      example:
+        component:
+          key: shopflow-lab8:src/shopflow/domain/checkout_service.py
+          name: checkout_service.py
+          qualifier: FIL
+          measures:
+            - metric: coupling_between_objects
+              value: "7"
+              bestValue: false
+
+    Hotspot:
+      type: object
+      required: [key, name, path, risk, severity, wmc, cbo, lcom, findings]
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+        path:
+          type: string
+        risk:
+          type: number
+          minimum: 0
+          description: WMC × CBO × (1 + LCOM*)
+        severity:
+          type: string
+          enum: [HIGH, MEDIUM, LOW]
+        wmc:
+          type: integer
+          minimum: 0
+        cbo:
+          type: integer
+          minimum: 0
+        lcom:
+          type: number
+          minimum: 0
+        findings:
+          type: array
+          items:
+            type: string
+      example:
+        key: shopflow-lab8:src/shopflow/infrastructure/persistence.py::SqliteOrderRepository
+        name: SqliteOrderRepository
+        path: src/shopflow/infrastructure/persistence.py
+        risk: 41.2
+        severity: LOW
+        wmc: 11
+        cbo: 3
+        lcom: 0.25
+        findings: []
+
+    HotspotsResponse:
+      type: object
+      required: [analysisId, formula, hotspots]
+      properties:
+        analysisId:
+          type: string
+        formula:
+          type: string
+          enum: ["WMC * CBO * (1 + LCOM*)"]
+        hotspots:
+          type: array
+          items:
+            $ref: "#/components/schemas/Hotspot"
+      example:
+        analysisId: A855E98562FB149E6912
+        formula: "WMC * CBO * (1 + LCOM*)"
+        hotspots:
+          - key: shopflow-lab8:src/shopflow/infrastructure/persistence.py::SqliteOrderRepository
+            name: SqliteOrderRepository
+            path: src/shopflow/infrastructure/persistence.py
+            risk: 41.2
+            severity: LOW
+            wmc: 11
+            cbo: 3
+            lcom: 0.25
+            findings: []
+
+    AnalysisEvent:
+      type: object
+      required: [key, category, name]
+      properties:
+        key:
+          type: string
+        category:
+          type: string
+          enum: [OTHER, QUALITY_GATE]
+        name:
+          type: string
+      example:
+        key: E0D5AE99B
+        category: OTHER
+        name: PASS
+
+    Analysis:
+      type: object
+      required: [key, date, events, projectVersion, revision, detectedCI, manualNewCodePeriodBaseline]
+      properties:
+        key:
+          type: string
+        date:
+          type: string
+          pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}[+-]\\d{4}$"
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnalysisEvent"
+        projectVersion:
+          type: string
+        revision:
+          type: string
+          nullable: true
+        detectedCI:
+          type: string
+          nullable: true
+        manualNewCodePeriodBaseline:
+          type: boolean
+      example:
+        key: A0D5AE99B5A5C4AC9B8F
+        date: "2026-11-15T14:22:09+0200"
+        events:
+          - key: E0D5AE99B
+            category: OTHER
+            name: PASS
+        projectVersion: "1.0"
+        revision: 3537aed451e8c7c37349f41842334ba7de8cf374
+        detectedCI: null
+        manualNewCodePeriodBaseline: false
+
+    Paging:
+      type: object
+      required: [pageIndex, pageSize, total]
+      properties:
+        pageIndex:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+      example:
+        pageIndex: 1
+        pageSize: 100
+        total: 7
+
+    ProjectAnalysesResponse:
+      type: object
+      required: [paging, analyses]
+      properties:
+        paging:
+          $ref: "#/components/schemas/Paging"
+        analyses:
+          type: array
+          items:
+            $ref: "#/components/schemas/Analysis"
+      example:
+        paging:
+          pageIndex: 1
+          pageSize: 100
+          total: 1
+        analyses:
+          - key: A0D5AE99B5A5C4AC9B8F
+            date: "2026-11-15T14:22:09+0200"
+            events:
+              - key: E0D5AE99B
+                category: OTHER
+                name: PASS
+            projectVersion: "1.0"
+            revision: 3537aed451e8c7c37349f41842334ba7de8cf374
+            detectedCI: null
+            manualNewCodePeriodBaseline: false

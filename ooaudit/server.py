@@ -18,7 +18,8 @@
   GET  /api/ooaudit/analysis?id=          — повний збережений аналіз (для архіву в git)
   GET  /api/ooaudit/hotspots?project=&top= — ризик-рейтинг класів, risk = WMC * CBO * (1 + LCOM*)
   POST /api/ooaudit/restore               — імпорт архівних аналізів (при старті сервер робить це сам)
-Повний контракт (параметри, відповіді, помилки, автентифікація): docs/sdd.md, розділ «API-контракти».
+Машинний контракт (OpenAPI 3.0, джерело істини для довідки, SDK і contract-тестів): docs/api/openapi.yaml;
+огляд маршрутів — docs/architecture/sdd.md, розділ «API-контракти». CORS (Swagger UI «Try it out») — OOAUDIT_CORS_ORIGINS.
 """
 from __future__ import annotations
 
@@ -35,6 +36,7 @@ from urllib.parse import parse_qs, urlparse
 from ooaudit import SERVER_NAME, __version__
 from ooaudit import dashboard, hotspots
 from ooaudit.store import CLASS_KEYS, METRICS, AnalysisStore, fmt
+from ooaudit.util import cors_origins
 
 BEST = {"coupling_between_objects": 0, "cohesion_in_methods": 0, "lcom4": 1, "dit": 1, "nmo": 0,
         "test_errors": 0, "test_failures": 0, "new_coupling_between_objects": 0,
@@ -197,6 +199,20 @@ class Handler(BaseHTTPRequestHandler):
         super().send_response(code, message)
         if code == 302:
             self.send_header("Location", "/projects")
+        origin = (self.headers.get("Origin") or "").rstrip("/")
+        if origin and origin in cors_origins():          # CORS для Swagger UI на сайті документації
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+
+    def do_OPTIONS(self) -> None:  # noqa: N802 - CORS preflight (Authorization header -> preflight)
+        self.send_response(204)
+        if (self.headers.get("Origin") or "").rstrip("/") in cors_origins():
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+            self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     # ---- API: system
     def api_get_system_status(self, _p: dict) -> dict:

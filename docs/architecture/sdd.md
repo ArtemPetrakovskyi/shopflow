@@ -12,10 +12,10 @@ tags: [architecture]
 
 | Поле | Значення |
 |---|---|
-| Версія | 1.1 (Hotspots, автовідновлення історії сервером) |
+| Версія | 1.2 (OpenAPI-контракт, CORS для Swagger UI) |
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
-| Звірено з кодом | 2026-11-23 (коміт `62f2033`) |
+| Звірено з кодом | 2026-11-23 (ЛР11: API-first контракт) |
 | Регламент | [Супровід документації](../developer/documentation-maintenance.md) · review_date у front matter |
 | Аудиторія | розробники, QA, архітектор |
 | Пов'язані документи | [ISD — інфраструктура і розгортання](isd.md) · [ADR-0001](adr/0001-local-sonarqube-compatible-metric-server.md) · [ADR-0002](adr/0002-protocol-contracts-and-constructor-di.md) · [Головна](../index.md) |
@@ -180,9 +180,15 @@ sequenceDiagram
 
 ## 6. API-контракти
 
+**Машинний контракт — [`docs/api/openapi.yaml`](../api/openapi.yaml)** (OpenAPI 3.0.3, API 1.5.x,
+[ADR-0007](adr/0007-api-first-openapi-contract.md)) — єдине джерело для маршрутів, які в ньому описані: інтерактивна
+довідка [Swagger UI](../api/reference.md), SDK і contract-тести беруться з нього. Таблиця §6.2 — огляд усіх маршрутів
+сервера; для формату відповідей контракт має пріоритет.
+
 ### 6.1 Загальні правила Web API
 
 * Базова адреса: `http://localhost:9000` (порт — параметр `--port`); формат відповідей — як у SonarQube Web API.
+* CORS: браузерні запити (Swagger UI «Try it out») дозволено лише origins з `OOAUDIT_CORS_ORIGINS`; preflight `OPTIONS` → `204`.
 * Автентифікація: HTTP Basic (токен як логін, порожній пароль: `curl -u TOKEN: …`) або `Authorization: Bearer TOKEN`.
   Без токена — `401`.
   Публічні маршрути: `system/status`, `server/version`, `authentication/validate`.

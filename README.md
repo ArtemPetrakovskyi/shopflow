@@ -49,5 +49,5 @@ MkDocs Material у CI і публікується на GitHub Pages).
 | 3 · API Docs | як інтегруватися? | [API](https://artempetrakovskyi.github.io/shopflow/api/) — `docs/api/` |
 | 4 · Architecture Docs | чому система влаштована саме так? | [Архітектура](https://artempetrakovskyi.github.io/shopflow/architecture/) — SDD, ISD, ADR |
 
-Власник коду і документації — **Artem Petrakovskyi**.
+Власник коду і документації — **Artem Petrakovskyi**. Звірено з кодом (`main.py`, швидкий старт): 2026-11-23.
 <!-- --8<-- [end:body] -->

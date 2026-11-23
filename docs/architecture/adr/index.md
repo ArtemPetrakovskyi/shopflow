@@ -21,6 +21,7 @@ tags: [architecture, adr]
 | [ADR-0004](0004-document-passport-in-front-matter.md) | паспорт документа у front matter (owner / status / review_date) | Accepted | 2026-11-23 | замінює ADR-0003 |
 | [ADR-0005](0005-mkdocs-material-github-pages.md) | база знань — MkDocs Material + GitHub Pages | Accepted | 2026-11-23 | — |
 | [ADR-0006](0006-versioned-site-with-mike.md) | кілька версій сайту через `mike` | **Proposed** | 2026-11-23 | — |
+| [ADR-0007](0007-api-first-openapi-contract.md) | API-first: `openapi.yaml` — єдине джерело довідки, SDK і contract-тестів | Accepted | 2026-11-23 | — |
 
 Під час міграції бази знань у `docs/architecture/adr/` (ЛР11) в ADR-0001/0002 змінено лише відносні шляхи посилань
 і додано front matter; текст рішень не змінювався.

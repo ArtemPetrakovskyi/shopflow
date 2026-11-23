@@ -29,6 +29,7 @@ tags: [ops, developer]
 | Docstrings | `src/shopflow/**`, `ooaudit/*.py` | продукт | технічна | Artem Petrakovskyi | Active | 2026-11-23 |
 | Тести (виконувана специфікація) | `tests/` | продукт | технічна | Artem Petrakovskyi | Active, 17 тестів | 2026-11-23 |
 | Конфігурації запуску | `sonar-project.properties`, `.run/`, `.github/workflows/quality.yml` | продукт | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |
+| Контракт API (SSOT) | `docs/api/openapi.yaml`, `.spectral.yaml` | продукт | технічна | Artem Petrakovskyi | Active, API 1.5.x | 2026-11-23 |
 | Приклади API | `curl_requests.ps1` | продукт | технічна | Artem Petrakovskyi | Active | 2026-11-23 |
 | Матриця аудиторій | `docs/architecture/audience-matrix.md` | процес | експлуатаційна | Artem Petrakovskyi | Active, 5/5 аудиторій | 2026-11-23 |
 | Супровід документації | `docs/developer/documentation-maintenance.md` + front matter кожної сторінки | процес | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |

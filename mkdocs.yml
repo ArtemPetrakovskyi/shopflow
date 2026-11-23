@@ -51,6 +51,13 @@ nav:
       - Історія змін: changelog.md
   - "Рівень 3 · API":
       - api/index.md
+      - Інтерактивна довідка (Swagger UI): api/reference.md
+      - Клієнтський SDK: api/sdk.md
+      - Контроль контракту: api/contract-testing.md
+      - "Довідник коду (autodoc)":
+          - reference/index.md
+          - ooaudit: reference/ooaudit.md
+          - ShopFlow: reference/shopflow.md
   - "Рівень 4 · Архітектура":
       - architecture/index.md
       - SDD: architecture/sdd.md
@@ -64,6 +71,7 @@ nav:
           - ADR-0004 Паспорт у front matter: architecture/adr/0004-document-passport-in-front-matter.md
           - ADR-0005 MkDocs Material + Pages: architecture/adr/0005-mkdocs-material-github-pages.md
           - ADR-0006 Версії сайту (mike): architecture/adr/0006-versioned-site-with-mike.md
+          - ADR-0007 API-first OpenAPI: architecture/adr/0007-api-first-openapi-contract.md
   - Архів процесу:
       - archive/index.md
       - Інвентаризація ЛР10: archive/lab10-inventory.md
@@ -82,10 +90,23 @@ plugins:
   - git-revision-date-localized:
       type: date
       locale: uk
-      enable_creation_date: true
+      enable_creation_date: false   # лише дата останньої зміни (метрика актуальності)
       fallback_to_build_date: true
       enable_git_follow: false     # без --follow: дати для перенесених у ЛР11 сторінок не «плутаються»
       strict: !ENV [GIT_REVISION_STRICT, true]   # у CI сторінка без історії git = попередження = Exit Code 1
+  - swagger-ui-tag:                # <swagger-ui src="openapi.yaml"/>: довідка рендериться з контракту (SSOT)
+      tryItOutEnabled: true
+      supportedSubmitMethods: [get]
+  - mkdocstrings:                  # варіативний пункт: довідник коду з docstring-ів
+      handlers:
+        python:
+          paths: [., src]
+          options:
+            docstring_style: sphinx
+            show_source: false
+            show_root_heading: true
+            members_order: source
+            show_if_no_docstring: false
 
 markdown_extensions:
   - admonition

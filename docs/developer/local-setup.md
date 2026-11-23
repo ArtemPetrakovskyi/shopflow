@@ -29,7 +29,7 @@ python metric_server.py            # лише сервер метрик
 
 Конфігурації PyCharm (`.run/`): «1. Lab8 - full audit (main.py)», «2. Metric server (localhost-9000)»,
 «3. sonar-scanner», «4. Fetch metrics via Web API», «5. Unit tests», «6. ShopFlow demo»,
-«7. Documentation audit». Змінні середовища (`OOAUDIT_PORT`, `OOAUDIT_DATA_DIR`, `SONAR_HOST_URL`, `SONAR_TOKEN`)
+«7. Documentation audit». Змінні середовища (`OOAUDIT_PORT`, `OOAUDIT_DATA_DIR`, `OOAUDIT_CORS_ORIGINS`, `SONAR_HOST_URL`, `SONAR_TOKEN`)
 описано в [ISD §3](../architecture/isd.md).
 
 ## Тести
@@ -39,6 +39,7 @@ python metric_server.py            # лише сервер метрик
 | Unit-тести | `python -m unittest discover -s tests -t .` | 0 failures / errors |
 | Quality Gate ООП-дизайну | `python main.py --no-serve --no-browser --strict` | `Quality Gate: PASSED` |
 | Паспорт проти коду | `python tools/doc_audit.py` | `DOCUMENTATION GATE: PASS` |
+| Контракт API | `spectral lint docs/api/openapi.yaml` | 0 errors |
 
 ## Сайт документації локально
 

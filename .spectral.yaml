@@ -1,0 +1,75 @@
+# Правила якості контракту docs/api/openapi.yaml. Запуск: spectral lint docs/api/openapi.yaml
+# Поріг проходження: 0 errors (у CI — --fail-severity=warn, тобто й попередження зупиняють збірку).
+extends: ["spectral:oas"]
+
+rules:
+  # Обґрунтовані вимкнення вбудованих правил:
+  info-license: off          # навчальний репозиторій без ліцензійного файлу; власник у info.contact
+  license-url: off           # див. info-license
+
+  # Посилення вбудованих правил до рівня error:
+  operation-description: error
+  operation-operationId: error
+  operation-tags: error
+  oas3-valid-media-example: error
+  oas3-valid-schema-example: error
+
+  # Власні правила курсу:
+  operation-description-not-empty:
+    description: Кожна операція має непорожній description (не коротший за 20 символів)
+    severity: error
+    given: "$.paths[*][get,post,put,patch,delete]"
+    then:
+      field: description
+      function: length
+      functionOptions:
+        min: 20
+
+  schema-has-example:
+    description: Кожна схема в components.schemas має хоча б один example
+    severity: error
+    given: "$.components.schemas[*]"
+    then:
+      field: example
+      function: truthy
+
+  error-responses-use-shared-error:
+    description: Усі відповіді 4xx/5xx посилаються на спільні components.responses (єдина схема Error)
+    severity: error
+    resolved: false                # перевіряємо самі $ref, а не розгорнутий документ
+    given: "$.paths[*][*].responses[?(@property.match(/^[45]/))]"
+    then:
+      - field: $ref
+        function: truthy
+      - field: $ref
+        function: pattern
+        functionOptions:
+          match: "^#/components/responses/(BadRequest|Unauthorized|NotFound|InternalError)$"
+
+  shared-error-responses-use-error-schema:
+    description: Спільні відповіді про помилки мають схему Error
+    severity: error
+    resolved: false
+    given: "$.components.responses[*].content.application/json.schema"
+    then:
+      field: $ref
+      function: pattern
+      functionOptions:
+        match: "^#/components/schemas/Error$"
+
+  every-operation-has-5xx:
+    description: Кожна операція документує 500 (узгоджені коди помилок)
+    severity: error
+    given: "$.paths[*][get,post,put,patch,delete].responses"
+    then:
+      field: "500"
+      function: truthy
+
+  semver-info-version:
+    description: info.version — SemVer MAJOR.MINOR.PATCH
+    severity: error
+    given: "$.info.version"
+    then:
+      function: pattern
+      functionOptions:
+        match: "^\\d+\\.\\d+\\.\\d+$"
