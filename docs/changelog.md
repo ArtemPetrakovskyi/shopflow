@@ -14,6 +14,20 @@ tags: [developer]
 
 ## [Unreleased]
 
+## [1.5.1] — 2026-11-23
+
+### Fixed
+
+Розбіжності контракту і коду, знайдені contract-тестом Schemathesis і перевіркою «Try it out»:
+
+- `GET /api/ooaudit/hotspots?top=abc` повертав **500** (`int("abc")`) → тепер **400**; `top` поза 1..100 → 400;
+  без `project` → 400.
+- `GET /api/project_analyses/search` без `project` повертав **200** з порожнім списком → тепер **400**.
+- `GET /api/qualitygates/project_status` без параметрів повертав **404** → тепер **400**; `projectKey` обов'язковий,
+  `analysisId` має належати проєкту.
+- Методи, не описані в контракті (PUT, DELETE, TRACE, QUERY, POST на GET-маршрут), повертали **501 HTML** або 404 →
+  тепер **405** у форматі `Error` із заголовком `Allow`.
+
 ## [1.5.0] — 2026-11-23
 
 ### Added

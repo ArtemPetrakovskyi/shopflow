@@ -15,7 +15,7 @@ tags: [ops, architecture]
 | Версія | 1.2 (OOAUDIT_CORS_ORIGINS для Swagger UI) |
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
-| Звірено з кодом | 2026-11-23 (ЛР11: API-first контракт) |
+| Звірено з кодом | 2026-11-23 (ЛР11: API 1.5.1 — розгортання не змінилося) |
 | Регламент | [Супровід документації](../developer/documentation-maintenance.md) · review_date у front matter |
 | Аудиторія | DevOps, розробники, QA |
 | Пов'язані документи | [SDD — внутрішня будова](sdd.md) · [ADR-0001](adr/0001-local-sonarqube-compatible-metric-server.md) · [Головна](../index.md) |

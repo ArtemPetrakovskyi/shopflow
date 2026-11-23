@@ -5,7 +5,7 @@
 openapi: 3.0.3
 info:
   title: ooaudit Metric Server Web API
-  version: 1.5.0
+  version: 1.5.1
   description: |
     SonarQube-сумісна підмножина Web API сервера метрик ooaudit (CK, MOOD, Лоренц–Кід) і розширення
     `/api/ooaudit/*`. Сервер запускається локально: `python metric_server.py` (порт 9000, змінна `OOAUDIT_PORT`).
@@ -51,7 +51,7 @@ paths:
                 $ref: "#/components/schemas/SystemStatus"
               example:
                 id: OOAUDIT-LAB8
-                version: 1.5.0
+                version: 1.5.1
                 status: UP
         "500":
           $ref: "#/components/responses/InternalError"
@@ -63,11 +63,12 @@ paths:
       summary: Статус Quality Gate проєкту або аналізу
       description: |
         Повертає статус gate «Lab8 OO Design Way» для останнього аналізу проєкту (`projectKey`) або для конкретного
-        аналізу (`analysisId`). Потрібен рівно один із параметрів. Умови: CBO ≤ 8, LCOM* ≤ 0.2, DIT ≤ 2, NMO = 0
-        на New Code, 0 помилок тестів.
+        аналізу цього проєкту (`analysisId`). Умови: CBO ≤ 8, LCOM* ≤ 0.2, DIT ≤ 2, NMO = 0 на New Code,
+        0 помилок тестів.
       parameters:
         - name: projectKey
           in: query
+          required: true
           description: Ключ проєкту з `sonar-project.properties`
           schema:
             type: string
@@ -75,7 +76,7 @@ paths:
           example: shopflow-lab8
         - name: analysisId
           in: query
-          description: Ідентифікатор аналізу з `GET /api/project_analyses/search`
+          description: Аналіз цього проєкту з `GET /api/project_analyses/search` (за замовчуванням — останній)
           schema:
             type: string
             minLength: 1
@@ -302,7 +303,7 @@ components:
           enum: [UP, DOWN, STARTING]
       example:
         id: OOAUDIT-LAB8
-        version: 1.5.0
+        version: 1.5.1
         status: UP
 
     Period:

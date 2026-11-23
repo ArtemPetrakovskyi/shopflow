@@ -170,6 +170,22 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         self._dispatch("POST")
 
+    def _method_not_allowed(self, allow: str = "GET, POST, OPTIONS") -> None:
+        """Недекларований у контракті метод -> 405 у форматі Error + Allow (знайдено Schemathesis: було 501 HTML)."""
+        body = json.dumps({"errors": [{"msg": f"Method {self.command} is not allowed"}]}).encode("utf-8")
+        self.send_response(405)
+        self.send_header("Allow", allow)
+        self.send_header("Content-Type", "application/json;charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def __getattr__(self, name: str):
+        """Будь-який інший метод (PUT, DELETE, TRACE, QUERY…) -> 405, а не 501 з HTML."""
+        if name.startswith("do_"):
+            return self._method_not_allowed
+        raise AttributeError(name)
+
     def _dispatch(self, verb: str) -> None:
         route = urlparse(self.path).path.rstrip("/") or "/"
         params = self._params()
@@ -178,7 +194,12 @@ class Handler(BaseHTTPRequestHandler):
                 if not route.startswith(PUBLIC_PREFIXES) and not self._authorized():
                     self._json({"errors": [{"msg": "Authentication is required"}]}, 401)
                     return
-                handler = getattr(self, f"api_{verb.lower()}_" + route[5:].replace("/", "_"), None)
+                name = route[5:].replace("/", "_")
+                handler = getattr(self, f"api_{verb.lower()}_" + name, None)
+                allowed = [v.upper() for v in ("get", "post") if hasattr(self, f"api_{v}_{name}")]
+                if handler is None and allowed:                  # маршрут є, метод — ні: 405 + Allow (RFC 9110)
+                    self._method_not_allowed(", ".join(allowed + ["OPTIONS"]))
+                    return
                 if handler is None:
                     raise ApiError(404, f"Unknown url : {route}")
                 self._json(handler(params))
@@ -347,10 +368,12 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---- API: quality gate & activity
     def api_get_qualitygates_project_status(self, params: dict) -> dict:
-        if params.get("analysisId"):
-            analysis = self._analysis("", params)
-        else:
-            analysis = self._analysis(params.get("projectKey", ""), params)
+        project = params.get("projectKey", "")
+        if not project:                                   # було: 404 замість 400
+            raise ApiError(400, "The 'projectKey' parameter is missing")
+        analysis = self._analysis(project, params)
+        if analysis["projectKey"] != project:
+            raise ApiError(404, f"Analysis '{params.get('analysisId')}' not found in project '{project}'")
         gate = analysis["qualityGate"]
         status = {"status": gate["status"], "conditions": gate["conditions"],
                   "ignoredConditions": gate["ignoredConditions"]}
@@ -360,6 +383,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def api_get_project_analyses_search(self, params: dict) -> dict:
         project = params.get("project", "")
+        if not project:                                   # було: 200 з порожнім списком
+            raise ApiError(400, "The 'project' parameter is missing")
         items = []
         for a in reversed(self.store.analyses(project)):
             events = [{"key": f"E{a['key'][1:9]}", "category": "OTHER", "name": a["label"]},
@@ -389,8 +414,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def api_get_ooaudit_hotspots(self, params: dict) -> dict:
         project = params.get("project", "")
+        if not project:
+            raise ApiError(400, "The 'project' parameter is missing")
+        raw_top = params.get("top", "10")
+        if not raw_top.isdigit() or not 1 <= int(raw_top) <= 100:   # було: int("abc") -> 500
+            raise ApiError(400, f"Value of parameter 'top' ({raw_top}) must be an integer between 1 and 100")
+        top = int(raw_top)
         analysis = self._analysis(project, params)
-        top = int(params.get("top", "10"))
         return {"analysisId": analysis["key"], "formula": hotspots.FORMULA,
                 "hotspots": hotspots.rank(analysis, top)}
 

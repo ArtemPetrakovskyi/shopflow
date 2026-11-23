@@ -1,4 +1,5 @@
-# Приклади запитів до Web API (PowerShell, Windows 10/11). Спочатку: python metric_server.py. Контракт: docs/api/openapi.yaml
+# Приклади запитів до Web API (PowerShell, Windows 10/11). Спочатку: python metric_server.py.
+# Контракт (джерело істини): docs/api/openapi.yaml, API 1.5.1. Звірено з контрактом: 2026-11-23.
 $Token = "squ_lab8_7d3f9a2c41e85b06f1c4a9e2d7b30c58"
 $Base  = "http://localhost:9000"
 $Keys  = "class_complexity,wmc,coupling_between_objects,lcom4,cohesion_in_methods,rfc,dit"

@@ -15,7 +15,7 @@ tags: [architecture]
 | Версія | 1.2 (OpenAPI-контракт, CORS для Swagger UI) |
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
-| Звірено з кодом | 2026-11-23 (ЛР11: API-first контракт) |
+| Звірено з кодом | 2026-11-23 (ЛР11: API 1.5.1, contract-тест Schemathesis) |
 | Регламент | [Супровід документації](../developer/documentation-maintenance.md) · review_date у front matter |
 | Аудиторія | розробники, QA, архітектор |
 | Пов'язані документи | [ISD — інфраструктура і розгортання](isd.md) · [ADR-0001](adr/0001-local-sonarqube-compatible-metric-server.md) · [ADR-0002](adr/0002-protocol-contracts-and-constructor-di.md) · [Головна](../index.md) |
@@ -180,7 +180,7 @@ sequenceDiagram
 
 ## 6. API-контракти
 
-**Машинний контракт — [`docs/api/openapi.yaml`](../api/openapi.yaml)** (OpenAPI 3.0.3, API 1.5.x,
+**Машинний контракт — [`docs/api/openapi.yaml`](../api/openapi.yaml)** (OpenAPI 3.0.3, API 1.5.1,
 [ADR-0007](adr/0007-api-first-openapi-contract.md)) — єдине джерело для маршрутів, які в ньому описані: інтерактивна
 довідка [Swagger UI](../api/reference.md), SDK і contract-тести беруться з нього. Таблиця §6.2 — огляд усіх маршрутів
 сервера; для формату відповідей контракт має пріоритет.
@@ -193,7 +193,8 @@ sequenceDiagram
   Без токена — `401`.
   Публічні маршрути: `system/status`, `server/version`, `authentication/validate`.
 * Помилка: `{"errors": [{"msg": "…"}]}` зі статусом `400` (невалідні параметри), `401` (немає токена),
-  `404` (невідомий маршрут, компонент чи аналіз), `405` (POST на сторінку дашборду), `500` (внутрішня помилка).
+  `404` (невідомий маршрут, компонент чи аналіз), `405` + заголовок `Allow` (метод, який маршрут не підтримує,
+  зокрема PUT / DELETE / TRACE), `500` (внутрішня помилка).
 * Компонент: `projectKey` → проєкт, `projectKey:шлях/до/каталогу` → `DIR`, `projectKey:шлях/файл.py` → `FIL`,
   `projectKey:шлях/файл.py::Клас` → `CLA`.
 
@@ -211,7 +212,7 @@ sequenceDiagram
 | `GET /api/measures/component` | `component`, `metricKeys`, `additionalFields=metrics,period` | `component.measures[]` |
 | `GET /api/measures/component_tree` | `component`, `metricKeys`, `qualifiers=DIR,FIL,CLA`, `s=metric`, `metricSort`, `asc` | `baseComponent`, `components[]`, `paging` |
 | `GET /api/measures/search_history` | `component`, `metrics` | `measures[].history[]` по всіх аналізах |
-| `GET /api/qualitygates/project_status` | `projectKey` або `analysisId` | `projectStatus.status`, `conditions[]`, `period` |
+| `GET /api/qualitygates/project_status` | `projectKey` (обов'язковий), `analysisId` | `projectStatus.status`, `conditions[]`, `period` |
 | `GET /api/project_analyses/search` | `project` | `analyses[]` (ключ, дата, мітка, ревізія) |
 | `GET /api/ooaudit/dsm` | `project` | матриця зв'язності класів (`classes[]`, `matrix[i][j]`) |
 | `GET /api/ooaudit/analysis` | `id` | повний збережений аналіз (для архіву в git) |
