@@ -34,7 +34,8 @@ tags: [ops, developer]
 | Матриця аудиторій | `docs/architecture/audience-matrix.md` | процес | експлуатаційна | Artem Petrakovskyi | Active, 5/5 аудиторій | 2026-11-23 |
 | Супровід документації | `docs/developer/documentation-maintenance.md` + front matter кожної сторінки | процес | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |
 | Регламент ЛР10 | `docs/developer/maintenance.md` | процес | експлуатаційна | Artem Petrakovskyi | **Deprecated** (→ Супровід документації) | — |
-| База знань (сайт) | `mkdocs.yml`, `docs/`, `.github/CODEOWNERS` | продукт | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |
+| База знань (сайт) | `mkdocs.yml`, `docs/`, `.github/CODEOWNERS`; <https://artempetrakovskyi.github.io/shopflow/> | продукт | експлуатаційна | Artem Petrakovskyi | Active, знімок `docs-v1.0` | 2026-11-30 |
+| Конвеєр документації | `.github/workflows/docs.yml` | продукт | експлуатаційна | Artem Petrakovskyi | Active, зелений | 2026-11-30 |
 | Аудит документації | `docs/archive/`, `docs/doc_registry.json`, `tools/doc_audit.py` | процес | експлуатаційна | Artem Petrakovskyi | Active, gate PASS | 2026-11-23 |
 | Handover Package | `docs/developer/handover.md` | процес | експлуатаційна | Artem Petrakovskyi | Active | 2026-11-23 |
 | Postman-колекція | `postman_collection.json` | продукт | технічна | Artem Petrakovskyi | **Deprecated** (не оновлюється) | — |
