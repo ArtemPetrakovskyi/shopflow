@@ -4,5 +4,5 @@
 Лише стандартна бібліотека Python (3.9+): без Docker, без pip install.
 """
 
-__version__ = "1.5.1"          # = info.version контракту docs/api/openapi.yaml (SemVer)
+__version__ = "1.6.0"          # = info.version контракту docs/api/openapi.yaml (SemVer)
 SERVER_NAME = "CK-MOOD Metric Server"

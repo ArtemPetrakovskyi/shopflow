@@ -2,7 +2,7 @@
 title: SDD — System Design Document
 owner: Artem Petrakovskyi
 status: published
-review_date: 2027-05-22
+review_date: 2027-05-29
 tags: [architecture]
 ---
 
@@ -12,10 +12,10 @@ tags: [architecture]
 
 | Поле | Значення |
 |---|---|
-| Версія | 1.2 (OpenAPI-контракт, CORS для Swagger UI) |
+| Версія | 1.3 (журнал запитів і SLI, API 1.6.0 — RFC-001) |
 | Власник | Artem Petrakovskyi (Documentation Governance Manager) |
 | Статус | Active |
-| Звірено з кодом | 2026-11-23 (ЛР11: API 1.5.1, конвеєр документації) |
+| Звірено з кодом | 2026-11-30 (ЛР12: API 1.6.0, `telemetry.py`, `tools/ops.py`) |
 | Регламент | [Супровід документації](../developer/documentation-maintenance.md) · review_date у front matter |
 | Аудиторія | розробники, QA, архітектор |
 | Пов'язані документи | [ISD — інфраструктура і розгортання](isd.md) · [ADR-0001](adr/0001-local-sonarqube-compatible-metric-server.md) · [ADR-0002](adr/0002-protocol-contracts-and-constructor-di.md) · [Головна](../index.md) |
@@ -120,13 +120,15 @@ UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 | Analyzer | `analysis.py` | AST-модель проєкту і `MetricsEngine`: CK (WMC, CBO, RFC, LCOM\*, LCOM4, DIT, NOC), MOOD, Лоренц–Кід, DSM, відбитки класів | викликається `scanner.py`; читає `src/shopflow` | у процесі сканера, [§1](isd.md) |
 | Scanner core | `scanner.py` | читає `sonar-project.properties`, запускає unittest, надсилає звіт | `analysis.py`, `util.py`; HTTP → `server.py` (`POST /api/ce/submit`) | [§5.1, крок 4](isd.md) |
 | Store | `store.py` | `AnalysisStore`: збереження аналізів, міри файлів/каталогів/проєкту, New Code, Quality Gate | використовується `server.py`; файли **Analysis store** | [§4](isd.md), [§8](isd.md) |
-| HTTP API | `server.py` | маршрутизація `api_<verb>_<path>`, автентифікація токеном, формат помилок SonarQube; `restore_archive()` при старті | `store.py`, `hotspots.py`, `dashboard.py`; читає `reports/analyses` | [§1](isd.md), [§5.1](isd.md), [§7](isd.md) |
+| HTTP API | `server.py` | маршрутизація `api_<verb>_<path>`, автентифікація токеном, формат помилок SonarQube; `restore_archive()` при старті; кожен запит → журнал запитів | `store.py`, `hotspots.py`, `dashboard.py`, `telemetry.py`; читає `reports/analyses` | [§1](isd.md), [§5.1](isd.md), [§7](isd.md) |
+| Telemetry | `telemetry.py` | `AccessLog`: журнал запитів JSONL з ротацією 10 МБ, збій запису не змінює відповідь; `sli_summary()`: SLI за визначеннями `docs/slo.yaml` ([ADR-0008](adr/0008-request-log-as-sli-source.md)) | використовується `server.py` (`GET /api/ooaudit/sli`) і `tools/ops.py`; файл `access.jsonl` | [§3.1](isd.md) (`OOAUDIT_ACCESS_LOG`), [§4](isd.md), [§7](isd.md) |
 | Hotspots | `hotspots.py` | ризик-рейтинг `risk = WMC × CBO × (1 + LCOM*)`, рівні HIGH ≥ 300 / MEDIUM ≥ 100 / LOW, правила антипатернів (God Object, Inheritance Hell, Fragile base) | використовується `server.py`, `dashboard.py` | [§7](isd.md) (моніторинг) |
 | Dashboard | `dashboard.py` | HTML-сторінки: Overview, Hotspots, Coupling Matrix, Classes, Inheritance, Activity | `store.py` (через сервер), `hotspots.py`; браузер користувача | [§1](isd.md), [§7](isd.md) |
 | REST client | `client.py` | `SonarApi`: GET/POST, збереження сирого JSON, таблиці | HTTP → `server.py` | [§3.1](isd.md) (`SONAR_*`) |
 | Utilities | `util.py` | `.properties` + змінні `SONAR_*`, `OOAUDIT_PORT` / `OOAUDIT_DATA_DIR`, git-метадані, запуск unittest | усі точки входу, `scanner.py` | [§3.1](isd.md) |
 | Doc gate | `tools/doc_audit.py` | Documentation as Code: метрики актуальності документації, структурні перевірки | git CLI, `docs/doc_registry.json`, front matter документів | [§6](isd.md) (Documentation gate) |
 | Review audit | `tools/review_audit.py` | паспорти front matter: прострочені `review_date`, deprecated-сторінки | `docs/**/*.md`, `README.md` | [§6](isd.md) (Review dates audit) |
+| Operations | `tools/ops.py` | проби, алерти, звіт SLO, резервні копії, restore drill (рівень автоматизації 1) | `docs/slo.yaml`, `telemetry.py`, `server.py` (drill), `openssl` | [§7–10](isd.md) |
 | SDK smoke | `tools/sdk_smoke.py` | виклики через згенерований SDK проти запущеного сервера | `sdk-client` (OpenAPI Generator) | [§3.2](isd.md) |
 
 ## 4. Послідовність аналізу
@@ -180,9 +182,13 @@ sequenceDiagram
 
 Архівні копії аналізів зберігаються в git: `reports/analyses/*.json` (див. ISD, розділ «Резервне копіювання»).
 
+Журнал запитів `<OOAUDIT_DATA_DIR>/access.jsonl` (з 1.6.0): один рядок JSON на запит —
+`{"ts": "2026-11-30T08:05:00.123Z", "method": "GET", "route": "/api/measures/component", "status": 200, "ms": 3.21}`;
+query-рядок і заголовки не пишуться.
+
 ## 6. API-контракти
 
-**Машинний контракт — [`docs/api/openapi.yaml`](../api/openapi.yaml)** (OpenAPI 3.0.3, API 1.5.1,
+**Машинний контракт — [`docs/api/openapi.yaml`](../api/openapi.yaml)** (OpenAPI 3.0.3, API 1.6.0,
 [ADR-0007](adr/0007-api-first-openapi-contract.md)) — єдине джерело для маршрутів, які в ньому описані: інтерактивна
 довідка [Swagger UI](../api/reference.md), SDK і contract-тести беруться з нього. Таблиця §6.2 — огляд усіх маршрутів
 сервера; для формату відповідей контракт має пріоритет.
@@ -219,6 +225,7 @@ sequenceDiagram
 | `GET /api/ooaudit/dsm` | `project` | матриця зв'язності класів (`classes[]`, `matrix[i][j]`) |
 | `GET /api/ooaudit/analysis` | `id` | повний збережений аналіз (для архіву в git) |
 | `GET /api/ooaudit/hotspots` | `project`, `top=10`, `analysisId` | `{"analysisId", "formula", "hotspots": [{"key", "name", "path", "risk", "severity", "wmc", "cbo", "lcom", "findings"}]}` за спаданням `risk` |
+| `GET /api/ooaudit/sli` | `windowMinutes` (1..43200, типово 60) | SLI за вікно з журналу запитів: `availability`, `latency` (частка < 300 мс, `p95Ms`), `analyses` — `{good, total, ratio}` (API 1.6.0, RFC-001) |
 | `POST /api/ooaudit/restore` | тіло — аналіз або масив аналізів | `{"restored": N, "total": M}` (ручний імпорт; при старті сервер відновлює архів сам) |
 
 Веб-сторінки (без `/api`): `/projects`, `/dashboard?id=`, `/hotspots?id=`, `/matrix?id=`, `/classes?id=`, `/inheritance?id=`,

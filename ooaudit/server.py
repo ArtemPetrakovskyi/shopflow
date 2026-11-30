@@ -18,8 +18,10 @@
   GET  /api/ooaudit/analysis?id=          — повний збережений аналіз (для архіву в git)
   GET  /api/ooaudit/hotspots?project=&top= — ризик-рейтинг класів, risk = WMC * CBO * (1 + LCOM*)
   POST /api/ooaudit/restore               — імпорт архівних аналізів (при старті сервер робить це сам)
+  GET  /api/ooaudit/sli?windowMinutes=    — SLI за вікно з журналу запитів (RFC-001, docs/slo.yaml)
 Машинний контракт (OpenAPI 3.0, джерело істини для довідки, SDK і contract-тестів): docs/api/openapi.yaml;
 огляд маршрутів — docs/architecture/sdd.md, розділ «API-контракти». CORS (Swagger UI «Try it out») — OOAUDIT_CORS_ORIGINS.
+Журнал запитів (джерело SLI, RFC-001): OOAUDIT_ACCESS_LOG або <data_dir>/access.jsonl — ooaudit/telemetry.py.
 """
 from __future__ import annotations
 
@@ -27,7 +29,8 @@ import base64
 import json
 import sys
 import threading
-from datetime import datetime
+import time
+from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -36,7 +39,8 @@ from urllib.parse import parse_qs, urlparse
 from ooaudit import SERVER_NAME, __version__
 from ooaudit import dashboard, hotspots
 from ooaudit.store import CLASS_KEYS, METRICS, AnalysisStore, fmt
-from ooaudit.util import cors_origins
+from ooaudit.telemetry import AccessLog, sli_summary, utc_now
+from ooaudit.util import access_log_path, cors_origins
 
 BEST = {"coupling_between_objects": 0, "cohesion_in_methods": 0, "lcom4": 1, "dit": 1, "nmo": 0,
         "test_errors": 0, "test_failures": 0, "new_coupling_between_objects": 0,
@@ -116,8 +120,23 @@ def metric_definition(key: str) -> dict:
 class Handler(BaseHTTPRequestHandler):
     server_version = f"ooaudit/{__version__}"
     store: AnalysisStore = None          # type: ignore[assignment]
+    access_log: Optional[AccessLog] = None
     token: str = ""
     quiet: bool = False
+    _t0: Optional[float] = None
+    _code: int = 0
+
+    # ---- журнал запитів (RFC-001): час від розбору запиту до кінця відповіді
+    def parse_request(self) -> bool:
+        self._t0 = time.perf_counter()
+        return super().parse_request()
+
+    def handle_one_request(self) -> None:
+        self._t0, self._code = None, 0
+        super().handle_one_request()
+        if self._t0 is not None and self._code and self.access_log is not None:
+            ms = (time.perf_counter() - self._t0) * 1000.0
+            self.access_log.write(self.command or "-", urlparse(getattr(self, "path", "") or "-").path, self._code, ms)
 
     # ---- plumbing
     def log_message(self, fmt_: str, *args) -> None:  # noqa: N802 - stdlib name
@@ -217,6 +236,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"errors": [{"msg": f"{type(exc).__name__}: {exc}"}]}, 500)
 
     def send_response(self, code: int, message: Optional[str] = None) -> None:
+        self._code = code
         super().send_response(code, message)
         if code == 302:
             self.send_header("Location", "/projects")
@@ -424,6 +444,15 @@ class Handler(BaseHTTPRequestHandler):
         return {"analysisId": analysis["key"], "formula": hotspots.FORMULA,
                 "hotspots": hotspots.rank(analysis, top)}
 
+    def api_get_ooaudit_sli(self, params: dict) -> dict:
+        raw = params.get("windowMinutes", "60")
+        if not raw.isdigit() or not 1 <= int(raw) <= 43200:
+            raise ApiError(400, f"Value of parameter 'windowMinutes' ({raw}) must be an integer between 1 and 43200")
+        window = int(raw)
+        now = utc_now()
+        records = self.access_log.records(now - timedelta(minutes=window)) if self.access_log else []
+        return sli_summary(records, window, now)
+
     def api_post_ooaudit_restore(self, _p: dict) -> dict:
         length = int(self.headers.get("Content-Length", "0"))
         payload = json.loads(self.rfile.read(length).decode("utf-8"))
@@ -442,13 +471,15 @@ def restore_archive(store: AnalysisStore, archive_dir: Optional[Path]) -> int:
 
 
 def create_server(host: str, port: int, data_dir: Path, token: str, quiet: bool = False,
-                  archive_dir: Optional[Path] = None) -> ThreadingHTTPServer:
+                  archive_dir: Optional[Path] = None, access_log: Optional[Path] = None) -> ThreadingHTTPServer:
     store = AnalysisStore(data_dir)
     restored = restore_archive(store, archive_dir)
-    handler = type("BoundHandler", (Handler,), {"store": store, "token": token, "quiet": quiet})
+    log = AccessLog(access_log or access_log_path(data_dir))
+    handler = type("BoundHandler", (Handler,), {"store": store, "token": token, "quiet": quiet, "access_log": log})
     server = ThreadingHTTPServer((host, port), handler)
     server.daemon_threads = True
     server.restored = restored
+    server.access_log = log
     return server
 
 

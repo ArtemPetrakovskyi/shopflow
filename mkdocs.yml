@@ -72,6 +72,7 @@ nav:
           - ADR-0005 MkDocs Material + Pages: architecture/adr/0005-mkdocs-material-github-pages.md
           - ADR-0006 Версії сайту (mike): architecture/adr/0006-versioned-site-with-mike.md
           - ADR-0007 API-first OpenAPI: architecture/adr/0007-api-first-openapi-contract.md
+          - ADR-0008 Журнал запитів як джерело SLI: architecture/adr/0008-request-log-as-sli-source.md
   - "Експлуатація (SRE)":
       - ops/index.md
       - SLA / SLO / SLI: ops/slo.md

@@ -22,6 +22,7 @@ tags: [architecture, adr]
 | [ADR-0005](0005-mkdocs-material-github-pages.md) | база знань — MkDocs Material + GitHub Pages | Accepted | 2026-11-23 | — |
 | [ADR-0006](0006-versioned-site-with-mike.md) | кілька версій сайту через `mike` | **Proposed** | 2026-11-23 | — |
 | [ADR-0007](0007-api-first-openapi-contract.md) | API-first: `openapi.yaml` — єдине джерело довідки, SDK і contract-тестів | Accepted | 2026-11-23 | — |
+| [ADR-0008](0008-request-log-as-sli-source.md) | журнал запитів JSONL як джерело серверних SLI (RFC-001) | Accepted | 2026-11-30 | — |
 
 Під час міграції бази знань у `docs/architecture/adr/` (ЛР11) в ADR-0001/0002 змінено лише відносні шляхи посилань
 і додано front matter; текст рішень не змінювався.

@@ -60,3 +60,6 @@ schemathesis run docs/api/openapi.yaml --url http://localhost:9000 --auth "TOKEN
 Повторний прогін проти API 1.5.1: **365 тестів, 0 розбіжностей** (фази Examples, Coverage, Fuzzing); контрольний
 прогін із 200 прикладами на операцію — 925 тестів, 0 розбіжностей. Модульний тест `tests/test_openapi_contract.py`
 додатково звіряє `info.version` з `ooaudit.__version__` і наявність обробника для кожного маршруту контракту.
+
+Після додавання маршруту `GET /api/ooaudit/sli` (API 1.6.0, [RFC-001](../changes/RFC-001.md)) прогін проти шести
+операцій: **448 тестів, 0 розбіжностей**.

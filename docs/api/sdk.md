@@ -14,7 +14,7 @@ SDK генерується з контракту [[0007-api-first-openapi-contra
 ```powershell
 pip install openapi-generator-cli          # обгортка з вбудованим openapi-generator.jar (потрібна Java 11+)
 openapi-generator-cli generate -i docs/api/openapi.yaml -g python -o sdk-client `
-    --package-name ooaudit_client --additional-properties=projectName=ooaudit-client,packageVersion=1.5.1
+    --package-name ooaudit_client --additional-properties=projectName=ooaudit-client,packageVersion=1.6.0
 pip install -e sdk-client
 python tools/sdk_smoke.py                   # виклики через SDK проти запущеного сервера
 ```

@@ -68,6 +68,7 @@ flowchart LR
 | `SONAR_TOKEN` (секрет) | `ooaudit/util.py` → усі точки входу; сервер приймає саме цей токен | `sonar.token` з `sonar-project.properties` | не задається | `${{ secrets.SONAR_TOKEN }}` | задається адміністратором стенда |
 | `OOAUDIT_PORT` | `ooaudit/util.py` → `main.py`, `metric_server.py` (типове значення `--port`) | `9000` | не задається (або `9100`, якщо порт зайнятий) | не задається | порт стенда |
 | `OOAUDIT_DATA_DIR` | `ooaudit/util.py` → `main.py`, `metric_server.py` (типове значення `--data`) | `<корінь проєкту>/.metric-server` | не задається | не задається (ефемерний runner) | каталог поза робочою копією, щоб `git clean` не стер історію |
+| `OOAUDIT_ACCESS_LOG` | `ooaudit/util.py` → `ooaudit/server.py` (журнал запитів, RFC-001) | `<OOAUDIT_DATA_DIR>/access.jsonl` | не задається | не задається | не задається (журнал поряд зі сховищем, входить у копії §9) |
 | `OOAUDIT_BACKUP_DIR` | `tools/ops.py` (backup, restore, drill, алерт `OoauditBackupStale`) | `<корінь проєкту>/.backups` | не задається | не задається | зовнішній диск, напр. `E:\ooaudit-backups` (§9) |
 | `OOAUDIT_BACKUP_KEY` (секрет) | `tools/ops.py` → `openssl enc -aes-256-cbc -pbkdf2` | — (без ключа копія не створюється) | не задається (`--no-encrypt` лише для dev) | не задається | з менеджера паролів команди |
 | `OOAUDIT_PROBE_LOG` | `tools/ops.py probe`, `alerts`, `slo` | `<OOAUDIT_DATA_DIR>/probe.jsonl` | не задається | не задається | не задається |
@@ -94,6 +95,7 @@ flowchart LR
 | Архів аналізів | `reports/analyses/*.json` | JSON (`GET /api/ooaudit/analysis`) | у git, append-only; джерело відновлення історії |
 | Сирі відповіді Web API | `reports/json/<стан>/*.json`, `reports/json/latest/` | JSON | знімки станів у git; `latest/` — локально |
 | Протоколи тестів | `reports/logs/*.log` | text | у git (знімки FAIL/PASS) |
+| Журнал запитів (з 1.6.0) | `<OOAUDIT_DATA_DIR>/access.jsonl` (+ `.1` після 10 МБ) | JSONL | runtime; джерело SLI `latency`, `analysis_success`, маршрут `GET /api/ooaudit/sli` |
 | Журнали моніторингу | `<OOAUDIT_DATA_DIR>/probe.jsonl`, `alerts.jsonl` | JSONL | runtime; джерело SLI `availability` (§7) |
 | Резервні копії | `OOAUDIT_BACKUP_DIR/*.tar.gz.enc` + `*.manifest.json` | tar.gz, AES-256 | за політикою §9 |
 | Звіти restore drill | `reports/ops/restore-drill-*.json` | JSON | у git: доказ перевірених копій (§10) |
@@ -201,6 +203,7 @@ exit 0 і за 15 хв після старту немає алертів. Іна
 | Перехід | Міграція даних | Зворотність |
 |---|---|---|
 | 1.4.x → 1.5.x | немає | так |
+| 1.5.1 → 1.6.0 | немає: з'являється новий файл `access.jsonl` (RFC-001), формат аналізів не змінюється | так: 1.5.1 ігнорує файл |
 
 ### 8.3 Відновлення після відмови {#recovery}
 

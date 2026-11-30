@@ -2,7 +2,7 @@
 title: Рівень 3 · API
 owner: Artem Petrakovskyi
 status: published
-review_date: 2027-02-21
+review_date: 2027-02-28
 tags: [api]
 ---
 
@@ -39,7 +39,7 @@ flowchart LR
 * **Версія:** `info.version` контракту = `GET /api/system/status → version` = `ooaudit.__version__`; несумісна зміна
   = новий MAJOR і запис у [історії змін](../changelog.md).
 
-Контракт поки охоплює п'ять маршрутів, якими користуються інтегратори; повний перелік 16 маршрутів — у [[sdd|SDD]],
-розділ «API-контракти».
+Контракт охоплює шість маршрутів, якими користуються інтегратори й експлуатація (з API 1.6.0 — `GET /api/ooaudit/sli`,
+SLI сервера за вікно, [RFC-001](../changes/RFC-001.md)); повний перелік 17 маршрутів — у [[sdd|SDD]], розділ «API-контракти».
 Політика версій API — SemVer у [історії змін](../changelog.md); довідка для кількох версій API одночасно —
 пропозиція [[0006-versioned-site-with-mike|ADR-0006]].

@@ -14,8 +14,19 @@ tags: [developer]
 
 ## [Unreleased]
 
+_Поки порожньо._
+
+## [1.6.0] — 2026-11-30
+
+Зміна за [RFC-001](changes/RFC-001.md), рішення [CCB-2026-11-30](changes/CCB-2026-11-30.md) — погоджено з умовами.
+
 ### Added
 
+- Журнал запитів сервера `access.jsonl` (час UTC, метод, маршрут без query-рядка, статус, тривалість у мс), змінна
+  `OOAUDIT_ACCESS_LOG`, ротація після 10 МБ; збій запису не змінює відповідь клієнту
+  ([ADR-0008](architecture/adr/0008-request-log-as-sli-source.md)).
+- Маршрут `GET /api/ooaudit/sli?windowMinutes=` — SLI за вікно: `availability`, `latency` (частка < 300 мс, p95),
+  `analyses`; схеми `SliResponse`, `SliRatio`, `SliLatency` у контракті.
 - Конвеєр документації `.github/workflows/docs.yml`: markdownlint → Spectral → аудит `review_date` → doc_audit →
   `mkdocs build --strict` → contract-тест Schemathesis → деплой на GitHub Pages; щотижневий прогін за розкладом.
 - Чек-лист «docs-or-don't-merge» у CONTRIBUTING, таблиця Definition of Done у README.
@@ -35,6 +46,11 @@ tags: [developer]
 
 - Мертве посилання `api/migration-v2.md` на сторінці «Рівень 3 · API» (краш-тест «не збирається — не їде»):
   strict-збірка зупинила деплой, посилання замінено на політику версій.
+
+### Міграції
+
+- Немає: формат сховища аналізів не змінюється, з'являється лише новий файл журналу. Відкат на 1.5.1 — без дій із
+  даними (1.5.1 ігнорує `access.jsonl`), ISD §8.2.
 
 ## [1.5.1] — 2026-11-23
 

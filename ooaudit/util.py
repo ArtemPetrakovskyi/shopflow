@@ -40,6 +40,11 @@ def data_dir(root: Path) -> Path:
     return Path(os.environ.get("OOAUDIT_DATA_DIR") or root / ".metric-server")
 
 
+def access_log_path(data: Path) -> Path:
+    """Журнал запитів сервера (RFC-001): OOAUDIT_ACCESS_LOG або <data_dir>/access.jsonl."""
+    return Path(os.environ.get("OOAUDIT_ACCESS_LOG") or data / "access.jsonl")
+
+
 DEFAULT_CORS_ORIGINS = "http://127.0.0.1:8000,http://localhost:8000,https://artempetrakovskyi.github.io"
 
 

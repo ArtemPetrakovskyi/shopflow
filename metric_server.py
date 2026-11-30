@@ -26,6 +26,7 @@ def main() -> None:
     print(f"{SERVER_NAME} {__version__}  (SonarQube Web API-compatible subset, no Docker required)")
     print(f"  Data directory : {args.data}")
     print(f"  History        : {server.restored} archived analyses restored from reports/analyses")
+    print(f"  Access log     : {server.access_log.path}   (SLI: GET /api/ooaudit/sli, docs/slo.yaml)")
     print(f"  Web API        : http://localhost:{args.port}/api/system/status")
     print(f"  Dashboard      : http://localhost:{args.port}/dashboard?id={props.get('sonar.projectKey', '')}")
     print(f"  Auth token     : {token}   (curl -u TOKEN: ...)")
