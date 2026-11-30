@@ -1,0 +1,95 @@
+# Контракт рівня послуг сервера метрик ooaudit «як код» (ЛР12, Завдання 1).
+# Перевірка специфікації в CI (конвеєр docs): python tools/ops.py slo --check
+# Фактичні SLI і бюджет помилок:              python tools/ops.py slo
+# Стан алертів каталогу:                      python tools/ops.py alerts
+# Сторінка бази знань: docs/ops/slo.md (включає цей файл, а не копіює його).
+spec_version: 1
+service: ooaudit-metric-server
+owner: Artem Petrakovskyi
+consumers: "CI quality.yml (Quality Gate ООП-дизайну), розробники (дашборд, REST-клієнт), Swagger UI сайту документації"
+environment: "prod (демо-стенд): python metric_server.py, OOAUDIT_DATA_DIR поза робочою копією"
+window_days: 30                              # ковзне вікно 30 днів = 43200 хв
+
+slis:
+  - id: availability
+    name: "Доступність Web API"
+    definition: "Частка успішних синтетичних проб GET /api/system/status серед усіх проб за ковзне вікно 30 днів; проба кожні 30 с, timeout 2 с"
+    good: "HTTP 200, тіло status = UP, відповідь швидша за 2000 мс"
+    total: "усі виконані проби, зокрема timeout і connection refused"
+    source: "probe.jsonl — python tools/ops.py probe (blackbox: бачить і повну відмову процесу)"
+    slo: 99.5
+    sla: 99.0
+    error_budget_minutes: 216.0                # (100 − 99.5)% × 43200 хв
+  - id: latency
+    name: "Швидкість відповіді API"
+    definition: "Частка GET-запитів до /api/* з часом обробки на сервері менше 300 мс серед усіх GET /api/* за ковзне вікно 30 днів"
+    good: "запис журналу з method = GET, route /api/*, ms < 300"
+    total: "усі GET /api/* у журналі запитів (будь-який статус)"
+    source: "access.jsonl — журнал запитів сервера (RFC-001), GET /api/ooaudit/sli"
+    threshold_ms: 300
+    slo: 99.0
+    sla: 97.0
+    error_budget_minutes: 432.0                # (100 − 99.0)% × 43200 хв (еквівалент для рівномірного трафіку)
+  - id: analysis_success
+    name: "Успішність обробки аналізів"
+    definition: "Частка POST /api/ce/submit, завершених відповіддю 200 (аналіз збережено, Quality Gate обчислено), серед усіх POST /api/ce/submit за ковзне вікно 30 днів"
+    good: "POST /api/ce/submit зі статусом 200"
+    total: "усі POST /api/ce/submit (будь-який статус)"
+    source: "access.jsonl — журнал запитів сервера (RFC-001), GET /api/ooaudit/sli"
+    slo: 99.0
+    sla: 98.0
+    error_budget_minutes: 432.0                # (100 − 99.0)% × 43200 хв
+    model_events_per_window: 300               # ≈ 10 аналізів на день (push у main + локальні прогони)
+    error_budget_events: 3                     # 1 % від 300 — стільки невдалих аналізів допускає SLO за місяць
+
+error_budget_policy:
+  owner: "Change Manager (голова CCB)"
+  review: "щопонеділка разом із аудитом review_date; звіт: python tools/ops.py slo"
+  levels:
+    - consumed_pct: 0
+      state: NORMAL
+      action: "релізи за регламентом CCB; стандартні зміни — без засідання"
+    - consumed_pct: 50
+      state: CAUTION
+      action: "нормальні зміни — лише з планом відкату, перевіреним на test; розгортання тільки в робочі години"
+    - consumed_pct: 75
+      state: WARNING
+      action: "CCB погоджує лише зміни з Risk Exposure до 6; у беклозі першими йдуть задачі надійності"
+    - consumed_pct: 100
+      state: FREEZE
+      action: "change freeze: лише виправлення надійності й безпеки та термінові зміни через ECAB, доки витрата за ковзним вікном не впаде нижче 75 % (не менше 7 днів); post-mortem обов'язковий"
+  postmortem_rule: "інцидент, що за раз витратив понад 20 % бюджету будь-якого SLO, або SEV-1/SEV-2 — обов'язковий blameless post-mortem"
+
+alerts:
+  - name: OoauditDown
+    condition: "2 поспіль невдалі проби GET /api/system/status (інтервал 30 с): сервіс недоступний щонайменше 60 с"
+    severity: critical
+    role: "L1 черговий SRE (сповіщення: дзвінок + канал #ooaudit-oncall)"
+    runbook: "runbooks/RB-001.md#trigger-a"
+    rule: probe_consecutive_failures
+    threshold: 2
+  - name: OoauditErrorsHigh
+    condition: "частка відповідей 5xx на /api/* понад 2 % за 15 хв (щонайменше 20 запитів)"
+    severity: major
+    role: "L1 черговий SRE → L2 розробник ooaudit"
+    runbook: "runbooks/RB-001.md#trigger-b"
+    rule: error_ratio_5xx
+    threshold: 0.02
+    window_minutes: 15
+    min_requests: 20
+  - name: OoauditBackupStale
+    condition: "остання успішна резервна копія сховища старша за 26 год"
+    severity: warning
+    role: "L1 черговий SRE"
+    runbook: "runbooks/RB-001.md#trigger-c"
+    rule: backup_age_hours
+    threshold: 26
+  - name: OoauditErrorBudgetBurn
+    condition: "швидкість витрачання бюджету доступності понад 14.4× за 1 год (2 % місячного бюджету за годину)"
+    severity: major
+    role: "SRE-лід + Change Manager (рішення про change freeze)"
+    runbook: "runbooks/RB-001.md#trigger-d"
+    rule: burn_rate
+    sli: availability
+    threshold: 14.4
+    window_minutes: 60

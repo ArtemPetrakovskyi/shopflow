@@ -30,7 +30,9 @@ python metric_server.py            # лише сервер метрик
 Конфігурації PyCharm (`.run/`): «1. Lab8 - full audit (main.py)», «2. Metric server (localhost-9000)»,
 «3. sonar-scanner», «4. Fetch metrics via Web API», «5. Unit tests», «6. ShopFlow demo»,
 «7. Documentation audit». Змінні середовища (`OOAUDIT_PORT`, `OOAUDIT_DATA_DIR`, `OOAUDIT_CORS_ORIGINS`, `SONAR_HOST_URL`, `SONAR_TOKEN`)
-описано в [ISD §3](../architecture/isd.md).
+описано в [ISD §3](../architecture/isd.md). Експлуатаційні змінні `tools/ops.py` (`OOAUDIT_BACKUP_DIR`,
+`OOAUDIT_BACKUP_KEY`, `OOAUDIT_PROBE_LOG`) і команди проб, резервних копій та restore drill — у розділі
+[Експлуатація](../ops/index.md).
 
 ## Тести
 

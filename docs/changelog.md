@@ -2,7 +2,7 @@
 title: Історія змін
 owner: Artem Petrakovskyi
 status: published
-review_date: 2027-02-21
+review_date: 2027-02-28
 tags: [developer]
 ---
 
@@ -19,6 +19,11 @@ tags: [developer]
 - Конвеєр документації `.github/workflows/docs.yml`: markdownlint → Spectral → аудит `review_date` → doc_audit →
   `mkdocs build --strict` → contract-тест Schemathesis → деплой на GitHub Pages; щотижневий прогін за розкладом.
 - Чек-лист «docs-or-don't-merge» у CONTRIBUTING, таблиця Definition of Done у README.
+- Експлуатаційний пакет (ЛР12): runbook [RB-001](runbooks/RB-001.md) з каталогом із 4 алертів, контракт рівня послуг
+  `docs/slo.yaml` (3 SLI, SLO, SLA, бюджет помилок і політика витрачання), розділи ISD §8–10 (розгортання,
+  оновлення з міграціями, порядок відновлення, RTO 30 хв / RPO 1 год, політика резервного копіювання 3-2-1, restore drill).
+- `tools/ops.py`: синтетичні проби, стан алертів, звіт SLO, зашифровані повні й інкрементні копії, відновлення
+  ланцюжка зі звіркою sha256, restore drill з виміром RTO; стадія `SLO spec check` у конвеєрі `docs`.
 
 ### Changed
 

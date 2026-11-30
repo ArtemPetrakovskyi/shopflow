@@ -1,0 +1,34 @@
+{
+ "ts": "2026-11-30T07:13:48Z",
+ "chain": [
+  "ooaudit-20261130T071346Z-full"
+ ],
+ "files": 10,
+ "analyses": 8,
+ "live_analyses": 8,
+ "checks": [
+  [
+   "сервер піднявся на відновлених даних (GET /api/system/status = UP)",
+   true,
+   "http://127.0.0.1:44343"
+  ],
+  [
+   "shopflow-lab8: аналізів у API = у копії",
+   true,
+   "8 / 8"
+  ],
+  [
+   "shopflow-lab8: Quality Gate обчислюється",
+   true,
+   "OK"
+  ]
+ ],
+ "seconds": {
+  "restore": 0.13,
+  "start": 0.02,
+  "verify": 0.0,
+  "total": 0.15
+ },
+ "backup_age_minutes": 0.0,
+ "result": "PASS"
+}

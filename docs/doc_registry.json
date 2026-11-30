@@ -645,6 +645,61 @@
    "verdict": "update",
    "regime": true,
    "review_date": "2027-02-21"
+  },
+  {
+   "name": "Runbook RB-001 і каталог алертів (docs/runbooks)",
+   "paths": [
+    "docs/runbooks/RB-001.md",
+    "docs/runbooks/index.md"
+   ],
+   "kind": "product",
+   "category": "operational",
+   "audiences": [
+    "DevOps",
+    "L1/L2 підтримка"
+   ],
+   "gaps": [],
+   "owner": "Artem Petrakovskyi",
+   "covers": [
+    "tools/ops.py",
+    "metric_server.py"
+   ],
+   "consumers": [
+    "черговий L1/L2",
+    "алерти docs/slo.yaml",
+    "restore drill (ISD §10)"
+   ],
+   "verdict": "update",
+   "regime": true,
+   "review_date": "2027-02-28"
+  },
+  {
+   "name": "Контракт рівня послуг (docs/slo.yaml, docs/ops)",
+   "paths": [
+    "docs/slo.yaml",
+    "docs/ops/slo.md",
+    "docs/ops/index.md"
+   ],
+   "kind": "product",
+   "category": "operational",
+   "audiences": [
+    "DevOps",
+    "бізнес",
+    "Change Manager"
+   ],
+   "gaps": [],
+   "owner": "Artem Petrakovskyi",
+   "covers": [
+    "tools/ops.py"
+   ],
+   "consumers": [
+    "tools/ops.py slo / alerts",
+    "конвеєр docs (SLO spec check)",
+    "регламент CCB (change freeze)"
+   ],
+   "verdict": "update",
+   "regime": true,
+   "review_date": "2027-02-28"
   }
  ],
  "audience_matrix": [

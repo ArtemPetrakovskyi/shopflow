@@ -50,6 +50,10 @@ jobs:
       - name: API contract lint (Spectral)
         run: npx --yes @stoplight/spectral-cli@6.17.1 lint docs/api/openapi.yaml --fail-severity=warn
 
+      # 5a. Контракт рівня послуг docs/slo.yaml (ЛР12): бюджети помилок, SLA < SLO, кожен алерт має runbook
+      - name: SLO spec check (slo.yaml)
+        run: python tools/ops.py slo --check
+
       # 6. Безперервний аудит актуальності: перелік прострочених review_date (анотації в Summary),
       #    зламаний паспорт front matter = помилка
       - name: Review dates audit (front matter review_date)

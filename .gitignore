@@ -12,3 +12,6 @@ sdk-client/
 .obsidian/workspace*.json
 .obsidian/cache
 .schemathesis/
+
+# Експлуатація (ЛР12): локальні резервні копії не комітяться
+.backups/
