@@ -4,6 +4,7 @@ owner: Artem Petrakovskyi
 status: published
 review_date: 2027-02-21
 tags: [ops]
+related: ["[[documentation-maintenance]]"]   # властивість Obsidian: зв'язок графа знань
 ---
 
 # Теги бази знань

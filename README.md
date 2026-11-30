@@ -4,6 +4,7 @@ owner: Artem Petrakovskyi
 status: published
 review_date: 2027-02-21
 tags: [ops]
+related: ["[[docs/index]]", "[[CONTRIBUTING]]", "[[sdd]]", "[[isd]]"]   # властивість Obsidian: зв'язки графа знань
 ---
 
 <!-- --8<-- [start:body] -->
