@@ -93,6 +93,10 @@ class BrokenDiskTest(ServerCase):
     def test_log_failure_does_not_change_response(self):
         status, body = self.get("/api/system/status", auth=False)
         self.assertEqual((status, body["status"]), (200, "UP"))
+        for _ in range(100):                                     # спроба запису — після відправлення відповіді
+            if self.server.access_log.write_errors:
+                break
+            time.sleep(0.02)
         self.assertGreaterEqual(self.server.access_log.write_errors, 1)
 
 
