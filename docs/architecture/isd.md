@@ -139,7 +139,7 @@ python main.py --label PASS          # сервер + історія + скан 
 | `docs` · build · doc_audit | ↑ | `python tools/doc_audit.py` | `DOCUMENTATION GATE: FAIL` |
 | `docs` · build · strict build | ↑ | `mkdocs build --strict` | будь-яке попередження (мертве посилання, сторінка поза nav, зламана розмітка) → Exit Code 1 |
 | `docs` · contract | ↑ | сервер + `schemathesis run docs/api/openapi.yaml …` | хоча б одна розбіжність контракту і коду |
-| `docs` · deploy | лише `main` (не PR) | `actions/deploy-pages@v4` | не запускається, якщо впали `build` або `contract` |
+| `docs` · deploy | лише `main` (не PR) | `actions/deploy-pages@v5` | не запускається, якщо впали `build` або `contract` |
 
 CD документації: сайт <https://artempetrakovskyi.github.io/shopflow/> публікується з артефакту збірки на кожен зелений
 коміт `main` (середовище `github-pages`). Реліз коду — анотований тег `v*`; знімок документації — тег `docs-vX.Y`.

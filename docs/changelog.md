@@ -23,6 +23,8 @@ tags: [developer]
 ### Changed
 
 - Documentation gate (`doc_audit.py`) перенесено з конвеєра `quality` в `docs`.
+- Дії GitHub Actions оновлено до версій на Node 24 (checkout v5, setup-python v6, setup-node v5,
+  upload-pages-artifact v5, deploy-pages v5): прибрано попередження про застарілий Node 20.
 
 ### Fixed
 
